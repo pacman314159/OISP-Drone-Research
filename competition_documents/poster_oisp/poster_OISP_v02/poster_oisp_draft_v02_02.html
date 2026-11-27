@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HCMUT 2026 Poster — Structural Draft (Variant 2: 7-State EKF)</title>
+<style>
+  * { box-sizing: border-box; }
+  html { background: #ffffff; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 1.32;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Physical poster: 0.8 m x 1.8 m portrait (4:9). Canvas 1200 x 2700 px at 1.5 px/mm. */
+  .page {
+    width: 1200px;
+    height: 2700px;
+    margin: 0 auto;
+    padding: 24px 30px 18px;
+    background: #ffffff;
+    border: 1px solid #bbbbbb;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .row2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: stretch; flex: 1.5 1 auto; min-height: 0; }
+  .row2.even { grid-template-columns: 1.15fr 1fr; flex: 0.8 1 auto; }
+
+  .block { border: 1px solid #999999; padding: 0 18px 12px; min-height: 0; display: flex; flex-direction: column; }
+  .block > h2 {
+    font-size: 26px; font-weight: 700; line-height: 1.2;
+    margin: 0 -18px 12px; padding: 10px 18px 8px;
+    background: #4a627a; color: #ffffff;
+    letter-spacing: 0.03em;
+  }
+  h3 {
+    font-size: 21px; font-weight: 700; margin: 14px 0 6px;
+    line-height: 1.25;
+    color: #2e4356;
+  }
+  h3:first-of-type { margin-top: 2px; }
+  p { margin: 0 0 8px; }
+  ul { margin: 0 0 8px; padding-left: 22px; }
+  li { margin: 0 0 4px; }
+  b, strong { font-weight: 700; }
+  .lead { font-weight: 600; }
+  .block > p.lead { margin-bottom: 5px; }
+
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; align-items: start; }
+
+  /* ---------- title block ---------- */
+  .head { border: 1px solid #999999; padding: 16px 20px 14px; }
+  .head-top { display: flex; gap: 18px; align-items: flex-start; }
+  .logo {
+    width: 112px; height: 112px; flex: 0 0 112px;
+    border: 1px dashed #888888;
+    color: #777777;
+    font-size: 12px; line-height: 1.25; text-align: center;
+    display: flex; align-items: center; justify-content: center;
+    letter-spacing: 0.04em;
+  }
+  .conf {
+    flex: 1 1 auto;
+    font-size: 21px; font-weight: 700; line-height: 1.28;
+    letter-spacing: 0.01em;
+    padding-top: 4px;
+  }
+  .conf small { display: block; font-weight: 400; font-size: 15px; color: #555555; margin-top: 5px; letter-spacing: 0; }
+  h1 {
+    font-size: 38px; line-height: 1.18; font-weight: 700;
+    margin: 14px 0 10px; letter-spacing: -0.005em;
+  }
+  .authors { margin: 0; font-size: 20px; line-height: 1.35; }
+  .authors sup { font-size: 12px; }
+  .affil { margin: 8px 0 0; font-size: 15px; line-height: 1.35; color: #444444; }
+  .affil .corr { color: #333333; }
+
+  /* ---------- figure placeholders ---------- */
+  .fig {
+    display: block; margin: 6px 0 6px;
+    border: 1px dashed #888888;
+    text-decoration: none; color: #111111;
+  }
+  .fig .ph {
+    display: flex; align-items: center; justify-content: center;
+    color: #777777; font-size: 15px; letter-spacing: 0.02em;
+    text-align: center; padding: 8px;
+  }
+  .fig .cap {
+    border-top: 1px dashed #888888;
+    padding: 3px 10px 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14px; color: #333333;
+  }
+  a.fig .cap { text-decoration: underline; }
+  .fig img { display: block; width: 100%; object-fit: contain; background: #ffffff; }
+  .logo-img { width: 100px; height: 100px; flex: 0 0 100px; object-fit: contain; }
+  .h140 { height: 140px; }
+  .h150 { height: 150px; }
+  .h170 { height: 170px; }
+  .h290 { height: 290px; }
+  .h130 { height: 130px; }
+  .h115 { height: 115px; }
+  .h110 { height: 110px; }
+  .h100 { height: 100px; }
+  .h96  { height: 96px; }
+  .h92  { height: 92px; }
+  .h90  { height: 90px; }
+  .h86  { height: 86px; }
+  .h90  { height: 90px; }
+  .h84  { height: 84px; }
+  .h80  { height: 80px; }
+
+  /* ---------- tables ---------- */
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; }
+  th, td {
+    border: 1px solid #bbbbbb;
+    padding: 5px 9px;
+    text-align: left;
+    font-size: 16.5px; line-height: 1.3;
+  }
+  th { font-weight: 700; background: #ffffff; border-bottom: 1px solid #888888; }
+  td.n, th.n { text-align: right; font-family: Consolas, "Courier New", monospace; font-size: 16px; }
+  table:not(.tc) td.n, table:not(.tc) th.n { white-space: nowrap; }
+  table.tc th, table.tc td { font-size: 13.5px; padding: 3px 5px; }
+  table.tc td.n, table.tc th.n { font-size: 13px; }
+
+  .num { color: #444444; font-family: Consolas, "Courier New", monospace; font-size: 16.5px; }
+  .note { font-size: 15px; color: #444444; margin: 2px 0 0; }
+  .honesty {
+    border: 3px solid #4a627a;
+    padding: 7px 12px; margin: 4px 0 0;
+    font-weight: 700; font-size: 21px;
+    background: #ffffff;
+  }
+  ol { margin: 0 0 8px; padding-left: 24px; }
+  ol li { margin-bottom: 6px; }
+
+  .code { font-family: Consolas, "Courier New", monospace; font-size: 16px; }
+
+  .refs ol { columns: 2; column-gap: 28px; font-size: 14.5px; line-height: 1.35; }
+  .refs li { margin-bottom: 5px; break-inside: avoid; }
+
+  .funding {
+    border: 3px solid #111111;
+    padding: 12px 18px;
+    font-size: 18.5px; line-height: 1.4;
+  }
+  .funding b { letter-spacing: 0.02em; }
+
+  .foot {
+    margin-top: auto;
+    border-top: 1px solid #999999;
+    padding-top: 8px;
+    font-size: 13.5px; color: #444444;
+    display: flex; justify-content: space-between; gap: 16px;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .page { border: 0; margin: 0; }
+    @page { size: 800mm 1800mm; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ ROW 1 — TITLE (full width) ============ -->
+  <header class="head">
+    <div class="head-top">
+      <img class="logo-img" src="img/hcmut_logo.png" alt="HCMUT logo">
+      <div class="conf">
+        STUDENT RESEARCH AND INNOVATION CONFERENCE 2026 — HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY (HCMUT)
+        <small>Hội nghị Nghiên cứu Khoa học và Đổi mới Sáng tạo năm 2026 dành cho Sinh viên (official template title)</small>
+      </div>
+    </div>
+    <h1>A SIMD-Accelerated 7-State Quaternion EKF for 500 Hz Attitude Estimation on an ESP32-S3 Flight Controller</h1>
+    <p class="authors">
+      Quy Hao Nhien Nguyen<sup>1,2</sup>, Gia-Huy Luu<sup>1,2</sup>, Cat Gia Han Nguyen<sup>1,2</sup>,
+      Ngo Dai Cat Truong<sup>1,2</sup>, Tuan Nguyen Lam<sup>1,2</sup>
+    </p>
+    <p class="affil">
+      <sup>1</sup> Faculty of Mechanical Engineering, Ho Chi Minh City University of Technology (HCMUT), Ho Chi Minh City, Vietnam<br>
+      <sup>2</sup> Vietnam National University Ho Chi Minh City, Ho Chi Minh City 70000, Vietnam<br>
+      <span class="corr">*Corresponding author: huy.luugia@hcmut.edu.vn</span>
+    </p>
+  </header>
+
+  <!-- ============ ROW 2 — INTRODUCTION (full width) ============ -->
+  <section class="block">
+    <h2>INTRODUCTION</h2>
+    <ul>
+      <li><b>Context.</b> A quadcopter must solve state estimation continuously at high rate — and everything downstream depends on the attitude estimate, with control performance known to depend directly on timing discipline [3, 6].</li>
+      <li><b>Problem.</b> Fuse accelerometer and magnetometer observations with gyroscope integration 500 times per second, on a RAM-constrained microcontroller with a hard 2 ms budget per cycle.</li>
+      <li><b>Claim.</b> A <b>7-state quaternion EKF</b> in the self-built ESP32-S3 flight controller FC-v01 — sequential split updates, dual-task asynchronous 500/100 Hz, SIMD, zero dynamic allocation — meets the measured budget: WCET 764 µs = 38% of 2 ms at exactly 500.0 Hz.</li>
+    </ul>
+  </section>
+
+  <!-- ============ ROW 3 — METHOD (left, largest) · RESULTS (right) ============ -->
+  <div class="row2">
+
+    <!-- Method (left, largest) -->
+    <section class="block">
+      <h2>METHOD</h2>
+      <div class="cols2">
+
+        <div>
+          <h3>2.1 Estimator design — 7-state attitude EKF</h3>
+          <ul>
+            <li><b>State</b> x = [q, b<sub>g</sub>]: unit quaternion (body → NED) + gyro bias (slow random walk, estimated online). No singularity vs Euler [2]; |q| = 1 renormalized after every update.</li>
+            <li><b>Predict</b> at T<sub>s</sub> = 2 ms: q<sup>−</sup> = A<sub>k</sub> q, A<sub>k</sub> = I<sub>4</sub> + (T<sub>s</sub>/2) Ω(ω) — one 4×4 matrix multiply per cycle.</li>
+            <li><b>Direct 7×7 Jacobi</b> propagation (not error-state): P<sup>−</sup> = F P F<sup>T</sup> + Q.</li>
+            <li><b>Sequential split updates:</b> accelerometer 3×7 and magnetometer 3×7 observation matrices — each inverts <b>only a 3×3 residual covariance</b> [1, 4].</li>
+          </ul>
+          <div class="fig"><div class="ph h80">EKF data-flow diagram placeholder — predict/update split, two async tasks, one shared engine</div><div class="cap">ekf_dataflow_two_tasks.png</div></div>
+
+          <h3>2.2 Dual-task asynchronous architecture</h3>
+          <ul>
+            <li>One shared EKF engine via <span class="code">ekf_state_mutex</span> (5 ms timeout, skip on miss); <b>no core pinning</b>.</li>
+            <li><b>EKF state ~500 bytes</b>, static in internal DRAM <span class="code">.bss</span> — PSRAM cache-miss cost (20–50 cycles) avoided.</li>
+            <li><b>SIMD:</b> <span class="code">hal_simd</span> / <span class="code">hal_matrix</span> → ESP-DSP; <b>zero dynamic allocation</b>.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>2.3 Companion 3-state altitude EKF</h3>
+          <ul>
+            <li><b>State:</b> x<sub>a</sub> = [z, v<sub>z</sub>, b<sub>a</sub>], 100 Hz; the baro update anchors accelerometer-integration drift [4].</li>
+            <li>P<sub>0</sub> initialized on the ground; thread-confined — <b>no lock</b>.</li>
+          </ul>
+
+          <h3>2.4 IMU calibration pipeline</h3>
+          <ul>
+            <li>Gyro static offset · accelerometer 6-DOF ellipsoid (6 orientations) · magnetometer 9-DOF ellipsoid fit solved by the <b>Adam optimizer</b> [5]: <b>RMSE 0.3121 → 0.0226 in 67 epochs</b>.</li>
+            <li>LPFs: gyro 2nd-order 50 rad/s · accel 1st-order 30 Hz · mag 1st-order 10 Hz.</li>
+          </ul>
+
+          <h3>2.5 Experimental setup — static bench</h3>
+          <ul>
+            <li>Board fixed, motors not mounted, USB-powered; baro noise quantified → basis for R.</li>
+            <li>Blackbox logging sessions + SystemView trace of all 19 tasks, each session behind 5 automatic self-check gates.</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <p class="lead" style="margin-top:5px">Estimator task configuration (Chapter 4)</p>
+      <table>
+        <thead>
+          <tr><th>Task</th><th class="n">Rate</th><th class="n">Priority</th><th>Duty</th><th>Sync</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EKF_ROLL_PITCH</td><td class="n">500 Hz</td><td class="n">3</td><td>predict + accelerometer update</td><td>mutex</td></tr>
+          <tr><td>EKF_YAW</td><td class="n">100 Hz</td><td class="n">2</td><td>magnetometer update</td><td>mutex</td></tr>
+          <tr><td>EKF_ALTITUDE</td><td class="n">100 Hz</td><td class="n">2</td><td>baro + accel fusion</td><td>lock-free</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Results (right) -->
+    <section class="block">
+      <h2>RESULTS</h2>
+
+      <p class="lead">Measured estimator timing (static bench, 20 s, 47,216 records, zero dropped)</p>
+      <table class="tc">
+        <thead>
+          <tr><th>Task</th><th class="n">Freq (Hz)</th><th class="n">Period (µs)</th><th class="n">p99 (µs)</th><th class="n">σ (µs)</th><th class="n">Run (µs)</th><th class="n">WCET (µs)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EKF_ROLL_PITCH</td><td class="n">500.00</td><td class="n">2000.0</td><td class="n">2244</td><td class="n">115.3</td><td class="n">369.7</td><td class="n">764</td></tr>
+          <tr><td>EKF_YAW</td><td class="n">99.50</td><td class="n">10050.3</td><td class="n">10273</td><td class="n">703.0</td><td class="n">227.4</td><td class="n">463</td></tr>
+          <tr><td>EKF_ALTITUDE</td><td class="n">100.00</td><td class="n">9999.9</td><td class="n">10337</td><td class="n">208.0</td><td class="n">134.8</td><td class="n">579</td></tr>
+        </tbody>
+      </table>
+      <p class="note">EKF_YAW: 9 loops missed in the window, under observation. Heaviest-task WCET = <b>38% of the 2 ms budget</b> [6]; all other tasks &lt; 30%.</p>
+
+      <div class="fig"><img class="h290" src="img/poster_ekf_output.png" alt="EKF outputs during hand manipulation"><div class="cap">EKF outputs (hand manipulation): roll/pitch/yaw (top); z, v<sub>z</sub> vs pressure reference (bottom)</div></div>
+
+      <ul>
+        <li><b>Attitude tracking on the bench:</b> bounded hand motion to <b>±55° roll/pitch</b>, full yaw (27.5 s).</li>
+        <li><b>Altitude EKF: honestly poor</b> — BMP180 low resolution / rate / high noise; error <span class="num">24.15%</span> of reference, <b>OFFLINE REPLAY ONLY</b>; realtime re-measurement pending.</li>
+        <li><b>Baro noise floor</b> 4.0 Pa ≈ 0.34 m — the measured basis for the altitude filter's <b>R = 17.8 Pa²</b>.</li>
+      </ul>
+
+      <p class="honesty">All reported measurements were obtained on the static test bench; free flight has not yet been performed.</p>
+    </section>
+  </div>
+
+  <!-- ============ ROW 4 — CONCLUSION (left) · DISCUSSION (right) ============ -->
+  <div class="row2 even">
+    <section class="block">
+      <h2>CONCLUSION AND CONTRIBUTIONS</h2>
+      <ol>
+        <li>A <b>7-state quaternion EKF</b> measured on hardware: 500 Hz, WCET 764 µs = 38% of the 2 ms budget, magnetometer update split to a 100 Hz task.</li>
+        <li>An MCU-oriented construction: split updates, direct 7×7 propagation, static DRAM state, SIMD, zero dynamic allocation.</li>
+        <li>A complete calibration pipeline (Adam ellipsoid fits) and noise-driven filter tuning (R = 17.8 Pa² from measured σ).</li>
+        <li>An honest measured assessment: the altitude deficit is attributed to the BMP180 and quantified for the FC_v02 upgrade path.</li>
+      </ol>
+      <p><b>Future work:</b> barometer upgrade + optical flow, INDI control law, free flight.</p>
+    </section>
+
+    <section class="block">
+      <h2>DISCUSSION</h2>
+      <ul>
+        <li><b>Qualitative attitude validation:</b> the bench has no external reference — quantitative accuracy needs motion capture or flight data.</li>
+        <li><b>Direct 7×7 propagation</b> keeps a single state vector; the SIMD layer absorbs the extra predict cost inside the budget.</li>
+        <li><b>Scheduling trade-off:</b> the 100 Hz mag task accepts occasional skipped cycles to keep the 500 Hz loop minimal — timing, not only the control law, shapes performance [3, 6].</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- ============ REFERENCES (full width) ============ -->
+  <section class="block refs">
+    <h2>REFERENCES</h2>
+    <ol>
+      <li>Kálmán, R. E. (1960). A new approach to linear filtering and prediction problems. <i>Journal of Basic Engineering, 82</i>(1), 35–45.</li>
+      <li>Solà, J. (2017). <i>Quaternion kinematics for the error-state Kalman filter</i> [Preprint]. arXiv. https://doi.org/10.48550/arXiv.1711.02508</li>
+      <li>Sabatini, A. M. (2011). Kalman-filter-based orientation determination using inertial/magnetic sensors: Observability analysis and performance evaluation. <i>Sensors, 11</i>(10), 9182–9206.</li>
+      <li>Sabatini, A. M., &amp; Genovese, V. (2014). A sensor fusion method for tracking vertical velocity and height based on inertial and barometric altimeter measurements. <i>Sensors, 14</i>(8), 13324–13347.</li>
+      <li>Kingma, D. P., &amp; Ba, J. (2015). <i>Adam: A method for stochastic optimization</i> [Preprint]. arXiv. https://doi.org/10.48550/arXiv.1412.6980</li>
+      <li>Cervin, A., Henriksson, D., Lincoln, B., Eker, J., &amp; Årzén, K.-E. (2003). How does control timing affect performance? <i>IEEE Control Systems Magazine, 23</i>(3), 16–30.</li>
+    </ol>
+  </section>
+
+  <!-- ============ FUNDING ACKNOWLEDGMENT (full width, above footer) ============ -->
+  <div class="funding">
+    <b>FUNDING ACKNOWLEDGMENT.</b>&nbsp; This research is funded by Vietnam National University HoChiMinh City (VNU-HCM) under grant number SVOISP-2025-CK-57. We acknowledge Ho Chi Minh City University of Technology (HCMUT), VNU-HCM for supporting this study.
+  </div>
+
+  <!-- ============ FOOTER ============ -->
+  <div class="foot">
+    <span>Structural draft (variant 2: 7-state EKF focus) — layout and content only; final styling to be applied in Affinity Designer. The remaining dashed box is a figure placeholder (EKF data-flow diagram); result figures are embedded from the report. No statement herein implies that the vehicle has flown.</span>
+    <span>2026-11-26</span>
+  </div>
+
+</div>
+
+<!-- ==== injected export toolbar: full-page PNG / PDF ==== -->
+<style id="xport-style">
+#xport{position:fixed;top:14px;right:14px;z-index:2147483000;display:flex;gap:8px;
+  font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif}
+#xport button{cursor:pointer;padding:8px 13px;border-radius:8px;border:1px solid #8a8a8a;
+  background:#ffffff;color:#111111;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#xport button:hover{border-color:#333333}
+@media print{#xport{display:none}}
+</style>
+<div id="xport">
+  <button id="xport-png" type="button">Export PNG</button>
+  <button id="xport-pdf" type="button">Export PDF</button>
+</div>
+<script id="xport-script">
+(function(){
+  if (window.__xportLoaded) return; window.__xportLoaded = true;
+  function collectCss(){
+    var out='';
+    Array.prototype.forEach.call(document.styleSheets,function(s){
+      try{ Array.prototype.forEach.call(s.cssRules,function(r){ out += r.cssText + '\n'; }); }catch(e){}
+    });
+    return out;
+  }
+  function baseName(){
+    var t=(document.title||'export').trim().replace(/[^\w.\- ]+/g,'').replace(/\s+/g,'-');
+    return t || 'export';
+  }
+  function pageXml(w,h){
+    var clone=document.body.cloneNode(true);
+    var kill=clone.querySelectorAll('#xport,.toolbar,script');
+    for(var i=0;i<kill.length;i++){ kill[i].parentNode.removeChild(kill[i]); }
+    var style=document.createElement('style');
+    style.textContent=collectCss();
+    clone.insertBefore(style, clone.firstChild);
+    var bodyXml=new XMLSerializer().serializeToString(clone);
+    return '<?xml version="1.0" encoding="UTF-8"?>'+
+      '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'+
+      '<foreignObject width="100%" height="100%">'+ bodyXml +
+      '</foreignObject></svg>';
+  }
+  function render(scale,cb){
+    var bar=document.getElementById('xport');
+    if(bar) bar.style.display='none';
+    var w=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);
+    if(bar) bar.style.display='';
+    var c=document.createElement('canvas');
+    c.width=Math.min(w*scale,16000); c.height=Math.min(h*scale,16000);
+    var ctx=c.getContext('2d');
+    ctx.fillStyle=getComputedStyle(document.body).backgroundColor||'#ffffff';
+    ctx.fillRect(0,0,c.width,c.height);
+    var img=new Image();
+    img.onload=function(){ ctx.drawImage(img,0,0,c.width,c.height); cb(c,{w:w,h:h}); };
+    img.onerror=function(){ alert('Export failed: this page could not be rendered.'); };
+    img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(pageXml(w,h))));
+  }
+  function download(name,blob){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  }
+  function toPdf(jpeg,iw,ih,wPt,hPt){
+    var chunks=[],len=0,off={};
+    function push(x){ var b=(typeof x==='string')?new TextEncoder().encode(x):x; chunks.push(b); len+=b.length; }
+    push('%PDF-1.4\n');
+    off[1]=len; push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    off[2]=len; push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    off[3]=len; push('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+wPt.toFixed(2)+' '+hPt.toFixed(2)+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    off[4]=len; push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+iw+' /Height '+ih+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n');
+    push(jpeg); push('\nendstream\nendobj\n');
+    var stream='q '+wPt.toFixed(2)+' 0 0 '+hPt.toFixed(2)+' 0 0 cm /Im0 Do Q';
+    off[5]=len; push('5 0 obj\n<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream\nendobj\n');
+    var xrefPos=len, xref='xref\n0 6\n0000000000 65535 f \n';
+    for(var i=1;i<=5;i++){ var s=String(off[i]); while(s.length<10)s='0'+s; xref+=s+' 00000 n \n'; }
+    xref+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF';
+    push(xref);
+    return new Blob(chunks,{type:'application/pdf'});
+  }
+  document.getElementById('xport-png').addEventListener('click',function(){
+    render(2,function(c){ c.toBlob(function(b){ download(baseName()+'.png',b); },'image/png'); });
+  });
+  document.getElementById('xport-pdf').addEventListener('click',function(){
+    render(2,function(c,dims){
+      c.toBlob(function(jb){
+        jb.arrayBuffer().then(function(ab){
+          var pt=0.75;
+          download(baseName()+'.pdf',toPdf(new Uint8Array(ab),c.width,c.height,dims.w*pt,dims.h*pt));
+        });
+      },'image/jpeg',0.95);
+    });
+  });
+})();
+</script>
+<!-- ==== end injected export toolbar ==== -->
+</body>
+</html>

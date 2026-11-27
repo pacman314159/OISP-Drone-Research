@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HCMUT 2026 Poster — Structural Draft v02.1 (RTOS architecture focus, 0.8x1.8 m)</title>
+<style>
+  * { box-sizing: border-box; }
+  html { background: #ffffff; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Physical poster 0.8 m x 1.8 m portrait (4:9) at 1.5 px/mm -> 1200 x 2700 px */
+  .page {
+    width: 1200px;
+    height: 2700px;
+    margin: 0 auto;
+    padding: 20px 26px 16px;
+    background: #ffffff;
+    border: 1px solid #bbbbbb;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .row2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
+  .row2.even { grid-template-columns: 1.15fr 1fr; }
+
+  .block { border: 1px solid #999999; padding: 16px 22px; min-height: 0; }
+  /* full-width panels size to their own content; only the two grid rows flex */
+  .page > .block, .page > .head { flex: 0 0 auto; }
+  .block > h2 {
+    font-size: 26px; font-weight: 700; line-height: 1.2;
+    margin: 0 0 9px; padding: 5px 14px 6px;
+    border-bottom: 3px solid #4a6b85;
+    color: #33526e;              /* the single muted accent color */
+    background: #f0f3f6;
+    letter-spacing: 0.02em;
+  }
+  h3 {
+    font-size: 20px; font-weight: 700; margin: 12px 0 7px;
+    line-height: 1.25;
+  }
+  h3:first-of-type { margin-top: 0; }
+  p { margin: 0 0 7px; }
+  ul { margin: 0 0 7px; padding-left: 26px; }
+  li { margin: 0 0 5px; }
+  b, strong { font-weight: 700; }
+  .lead { font-weight: 600; }
+
+  /* ---------- title block ---------- */
+  .head { border: 1px solid #999999; padding: 14px 20px; }
+  .head-top { display: flex; gap: 18px; align-items: flex-start; }
+  .logo {
+    width: 100px; height: 100px; flex: 0 0 100px;
+    object-fit: contain; background: #ffffff;
+  }
+  .conf {
+    flex: 1 1 auto;
+    font-size: 20px; font-weight: 700; line-height: 1.3;
+    letter-spacing: 0.01em;
+    padding-top: 4px;
+  }
+  .conf small { display: block; font-weight: 400; font-size: 15px; color: #555555; margin-top: 6px; letter-spacing: 0; }
+  h1 {
+    font-size: 36px; line-height: 1.18; font-weight: 700;
+    margin: 14px 0 10px; letter-spacing: -0.005em;
+  }
+  .authors { margin: 0; font-size: 20px; line-height: 1.35; }
+  .authors sup { font-size: 13px; }
+  .affil { margin: 10px 0 0; font-size: 16px; line-height: 1.4; color: #444444; }
+  .affil .corr { color: #333333; }
+
+  /* ---------- figure placeholders ---------- */
+  .fig {
+    display: block; margin: 4px 0 6px;
+    border: 1px dashed #888888;
+    text-decoration: none; color: #111111;
+  }
+  .fig .ph {
+    display: flex; align-items: center; justify-content: center;
+    color: #777777; font-size: 15px; letter-spacing: 0.03em;
+    text-align: center; padding: 6px;
+  }
+  .fig .cap {
+    border-top: 1px dashed #888888;
+    padding: 5px 10px 6px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px; color: #333333;
+  }
+  a.fig .cap { text-decoration: underline; }
+  .fig img {
+    display: block; width: 100%;
+    object-fit: contain; background: #ffffff;
+  }
+  .hfig { height: 268px; }
+
+  /* ---------- architecture diagram (HTML/CSS recreation of report Fig. 2.1) ---------- */
+  .arch { margin: 6px 0 8px; }
+  .arch .layer {
+    display: flex; align-items: baseline; gap: 12px;
+    border: 1px solid #999999; border-radius: 6px;
+    background: #f4f6f8;
+    padding: 4px 12px;
+    font-size: 14.5px; line-height: 1.3;
+  }
+  .arch .lname { flex: 0 0 175px; font-weight: 700; color: #33526e; }
+  .arch .ldesc { flex: 1 1 auto; color: #222222; }
+  .arch .larr { text-align: center; color: #4a6b85; font-size: 11px; line-height: 1.15; }
+  .arch .flowrow {
+    display: flex; align-items: stretch; gap: 5px;
+    margin-top: 9px;
+  }
+  .arch .fbox {
+    flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1px solid #999999; border-radius: 6px;
+    background: #ffffff;
+    text-align: center;
+    font-size: 13.5px; line-height: 1.25;
+    padding: 4px 2px;
+  }
+  .arch .fbox small { font-size: 10.5px; color: #555555; }
+  .arch .fbox.fnext { border-style: dashed; background: #f4f6f8; color: #555555; }
+  .arch .farr { align-self: center; color: #4a6b85; font-size: 15px; }
+  .arch .cap {
+    margin-top: 7px;
+    border-top: 1px dashed #888888;
+    padding: 4px 4px 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px; color: #333333; text-align: center;
+  }
+
+  /* ---------- tables ---------- */
+  table { border-collapse: collapse; width: 100%; margin: 4px 0 8px; }
+  th, td {
+    border: 1px solid #bbbbbb;
+    padding: 3px 9px;
+    text-align: left;
+    font-size: 16px; line-height: 1.3;
+  }
+  th { font-weight: 700; background: #ffffff; border-bottom: 2px solid #888888; }
+  td.n, th.n { text-align: right; font-family: Consolas, "Courier New", monospace; font-size: 15px; }
+  td:nth-child(3), th:nth-child(3) { border-left: 2px solid #888888; }
+
+  /* dense measured-data tables */
+  .meas th, .meas td { padding: 1px 4px; font-size: 12.5px; line-height: 1.15; }
+  .meas td { font-family: Consolas, "Courier New", monospace; text-align: right; }
+  .meas td.t, .meas th.t { text-align: left; font-family: Consolas, "Courier New", monospace; }
+  .meas th { font-size: 12px; }
+
+  .num { color: #444444; font-family: Consolas, "Courier New", monospace; font-size: 16px; }
+  .note { font-size: 14px; color: #444444; margin: 5px 0 0; }
+  .honesty {
+    border: 1px solid #666666;
+    padding: 7px 12px; margin: 4px 0 0;
+    font-weight: 700; font-size: 18px;
+    line-height: 1.4;
+  }
+  ol { margin: 0 0 8px; padding-left: 28px; }
+  ol li { margin-bottom: 7px; }
+
+  .code { font-family: Consolas, "Courier New", monospace; font-size: 16px; }
+
+  /* ---------- references ---------- */
+  .refs ol { padding-left: 26px; }
+  .refs li { font-size: 14.5px; line-height: 1.35; margin-bottom: 4px; }
+  .refs a { color: #111111; }
+
+  /* ---------- funding acknowledgment ---------- */
+  .ack {
+    border: 1px solid #999999;
+    border-left: 5px solid #4a6b85;
+    padding: 13px 18px;
+    font-size: 17px; line-height: 1.5;
+  }
+  .ack b { color: #33526e; }
+
+  .foot {
+    margin-top: auto;
+    border-top: 1px solid #999999;
+    padding-top: 8px;
+    font-size: 12px; color: #444444;
+    display: flex; justify-content: space-between; gap: 18px;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .page { border: 0; margin: 0; }
+    @page { size: 800mm 1800mm; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ ROW 1 — TITLE (full width) ============ -->
+  <header class="head">
+    <div class="head-top">
+      <div class="logo"><img class="logo" src="img/hcmut_logo.png" alt="HCMUT logo"></div>
+      <div class="conf">
+        STUDENT RESEARCH AND INNOVATION CONFERENCE 2026 — HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY (HCMUT)
+        <small>Hội nghị Nghiên cứu Khoa học và Đổi mới Sáng tạo năm 2026 dành cho Sinh viên (official template title)</small>
+      </div>
+    </div>
+    <h1>A Measured Five-Layer RTOS Architecture for Deterministic Flight Control on ESP32-S3</h1>
+    <p class="authors">
+      Quy Hao Nhien Nguyen<sup>1,2</sup>, Gia-Huy Luu<sup>1,2</sup>, Cat Gia Han Nguyen<sup>1,2</sup>,
+      Ngo Dai Cat Truong<sup>1,2</sup>, Tuan Nguyen Lam<sup>1,2</sup>
+    </p>
+    <p class="affil">
+      <sup>1</sup> Faculty of Mechanical Engineering, Ho Chi Minh City University of Technology (HCMUT), Ho Chi Minh City, Vietnam<br>
+      <sup>2</sup> Vietnam National University Ho Chi Minh City, Ho Chi Minh City 70000, Vietnam<br>
+      <span class="corr">*Corresponding author: huy.luugia@hcmut.edu.vn</span>
+    </p>
+  </header>
+
+  <!-- ============ ROW 2 — INTRODUCTION (full width) ============ -->
+  <section class="block">
+    <h2>INTRODUCTION</h2>
+    <ul>
+      <li><b>Context.</b> Hard real-time flight control runs acquisition, preprocessing, estimation and control at exact periods — one late step corrupts the chain [6].</li>
+      <li><b>Gap.</b> PX4 lists no ESP32 board [1]; the ArduPilot ESP32-S3 port is experimental [2]; prior studies show feasibility, none publishes measured determinism [4,5].</li>
+      <li><b>Claim.</b> The remaining gap is <b>measured determinism combined with a verifiable architectural ruleset</b> — the contribution of this work.</li>
+    </ul>
+  </section>
+
+  <!-- ============ ROW 3 — METHOD (left, largest) · RESULTS (right) ============ -->
+  <div class="row2">
+
+    <!-- Block 2 — method (left, largest) -->
+    <section class="block">
+      <h2>METHOD</h2>
+
+      <h3>2.1 Firmware — a five-layer RTOS architecture</h3>
+      <ul>
+        <li><b>Five layers</b> — L5 Application (FSM) → L4 Flight Core &amp; Algorithms → L3 Middleware &amp; IPC → L2 Drivers → L1 Platform HAL — with one rule: <b>dependencies point downward only</b> [4].</li>
+        <li><b>19 FreeRTOS tasks</b> [3]: 14 resident at boot, 4 calibration on FSM request, BLE_OTA on demand.</li>
+        <li><b>Zero dynamic allocation</b>: 19 lock-free SPSC ring buffers, 4 queues, 5 mutexes, direct task notifications — allocated once at boot.</li>
+        <li><b>FSM</b> at 100 Hz: 12 states, 11 rules, 5 preflight gates (10 ms cycle).</li>
+        <li><b>SIMD compute HAL</b>: <span class="code">hal_simd</span> / <span class="code">hal_matrix</span> → ESP-DSP <span class="code">dsps_*</span> / <span class="code">dspm_*</span> [3].</li>
+      </ul>
+      <div class="arch">
+        <div class="layer"><span class="lname">Layer 5 — Application</span><span class="ldesc">FSM, system initialization</span></div>
+        <div class="larr">▼</div>
+        <div class="layer"><span class="lname">Layer 4 — Flight Core</span><span class="ldesc">sensor acquisition, preprocessing, state estimation (EKF), safety, BLE/SD</span></div>
+        <div class="larr">▼</div>
+        <div class="layer"><span class="lname">Layer 3 — Middleware</span><span class="ldesc">IPC — ring buffers, queues, mutexes, events</span></div>
+        <div class="larr">▼</div>
+        <div class="layer"><span class="lname">Layer 2 — Drivers</span><span class="ldesc">MPU6050, HMC5883L, BMP180, BLE, SD, motor</span></div>
+        <div class="larr">▼</div>
+        <div class="layer"><span class="lname">Layer 1 — Platform</span><span class="ldesc">HAL I2C/SPI/flash/PWM/SIMD on ESP32-S3</span></div>
+        <div class="flowrow">
+          <span class="fbox">GY-87</span><span class="farr">→</span>
+          <span class="fbox">DAQ</span><span class="farr">→</span>
+          <span class="fbox">Preprocess</span><span class="farr">→</span>
+          <span class="fbox">EKF</span><span class="farr">→</span>
+          <span class="fbox fnext">Control<br><small>next phase</small></span><span class="farr">→</span>
+          <span class="fbox">Motor</span>
+        </div>
+        <div class="cap">FC_v01 five-layer architecture and main data flow (report Fig. 2.1, recreated)</div>
+      </div>
+
+      <h3>2.2 Experimental setup — static-bench analyses</h3>
+      <ul>
+        <li><b>Task periods and jitter:</b> SystemView (JTAG/TRAX, not SD) — median / p99 / max per task, ≥10⁴ loops, full-system load.</li>
+        <li><b>Logging robustness:</b> BLE and SD overflow / drop counters, SD fsync latency peaks.</li>
+        <li><b>Estimators:</b> attitude EKF — 7-state quaternion + gyro bias, 500 Hz roll–pitch / 100 Hz yaw; altitude EKF — 3-state, baro + accel, 100 Hz.</li>
+        <li><b>IMU calibration:</b> gyro static offset; accel 6-DOF and mag 9-DOF ellipsoid fits + Adam, SIMD-accelerated.</li>
+      </ul>
+    </section>
+
+    <!-- Block 3 — results (right) -->
+    <section class="block">
+      <h2>RESULTS</h2>
+
+      <p class="lead">Measured scheduler timing (20 s, static bench)</p>
+      <table class="meas">
+        <thead>
+          <tr><th class="t">Task</th><th>Meas. f (Hz)</th><th>Mean T (µs)</th><th>p99 (µs)</th><th>Jitter σ (µs)</th><th>Mean run (µs)</th><th>WCET (µs)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="t">ACCEL_GYRO_DAQ</td><td>500.01</td><td>2000.0</td><td>2377</td><td>163.9</td><td>1045.3</td><td>2177</td></tr>
+          <tr><td class="t">ACCEL_GYRO_PREPROCESS</td><td>499.99</td><td>2000.0</td><td>2292</td><td>113.1</td><td>39.4</td><td>733</td></tr>
+          <tr><td class="t">EKF_ROLL_PITCH</td><td>500.00</td><td>2000.0</td><td>2244</td><td>115.3</td><td>369.7</td><td>764</td></tr>
+          <tr><td class="t">MOTOR</td><td>250.00</td><td>4000.0</td><td>4038</td><td>25.8</td><td>21.2</td><td>157</td></tr>
+          <tr><td class="t">MAG_DAQ</td><td>100.00</td><td>9999.9</td><td>10317</td><td>199.2</td><td>1918.3</td><td>2987</td></tr>
+          <tr><td class="t">MAG_PREPROCESS</td><td>100.00</td><td>9999.9</td><td>10256</td><td>163.5</td><td>48.7</td><td>510</td></tr>
+          <tr><td class="t">FSM_MAIN</td><td>100.00</td><td>10000.0</td><td>10129</td><td>104.1</td><td>31.4</td><td>774</td></tr>
+          <tr><td class="t">EKF_ALTITUDE</td><td>100.00</td><td>9999.9</td><td>10337</td><td>208.0</td><td>134.8</td><td>579</td></tr>
+          <tr><td class="t">EKF_YAW</td><td>99.50</td><td>10050.3</td><td>10273</td><td>703.0</td><td>227.4</td><td>463</td></tr>
+          <tr><td class="t">BARO_DAQ</td><td>50.00</td><td>20000.0</td><td>20132</td><td>39.7</td><td>1011.4</td><td>2776</td></tr>
+          <tr><td class="t">RC_RECEIVER</td><td>50.00</td><td>20000.0</td><td>20003</td><td>12.2</td><td>5579.1</td><td>5818</td></tr>
+          <tr><td class="t">SD_LOGGER</td><td>10.00</td><td>99953.4</td><td>100117</td><td>1636.9</td><td>5964.5</td><td>114837</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Trace 20 s: 47,216 records, zero dropped; SD_LOGGER doubles as trace pump (10 Hz); EKF_YAW 99.50 Hz (9 missed loops); RC_RECEIVER the only core-migrating task (915 / 20 s).</p>
+      <div class="fig"><img class="hfig" src="img/poster_trace_period_hist_wide.png" alt="Measured period range per task"><div class="cap">Per-task period box plots: box = median ± 1 sigma (measured jitter), whiskers = min–max, diamond = mean, dotted = p99</div></div>
+
+      <ul>
+        <li><b>Worst-case run:</b> attitude-EKF 764 µs = 38% of the 2 ms budget [6]; every other periodic task &lt; 30%; only RC_RECEIVER migrates cores (915 / 20 s).</li>
+        <li><b>Attitude tracking on the bench:</b> bounded hand motion to ±55° roll/pitch, full yaw.</li>
+        <li><b>Altitude EKF: honestly poor</b> — BMP180 low resolution / rate / high noise (baro σ 4.0 Pa ≈ 0.34 m, the filter's design input); error 24.15% of reference, <b>OFFLINE REPLAY ONLY</b>; realtime re-measurement pending.</li>
+      </ul>
+
+      <p class="honesty">All reported measurements were obtained on the static test bench; free flight has not yet been performed.</p>
+    </section>
+  </div>
+
+  <!-- ============ ROW 4 — CONCLUSION (left) · DISCUSSION (right) ============ -->
+  <div class="row2 even">
+    <section class="block">
+      <h2>CONCLUSION AND CONTRIBUTIONS</h2>
+      <ol>
+        <li>Five-layer RTOS architecture with <b>measured</b> determinism (SystemView), 500 Hz acquisition and EKF.</li>
+        <li>Zero-dynamic-allocation design and zero-RAM SIMD calibration.</li>
+        <li>Evidence-driven development based on recorded design decisions.</li>
+        <li>Self-designed 4-layer carrier PCB (FC_v01 → FC_v02); gerbers and BOM released.</li>
+      </ol>
+      <p><b>Future work:</b> INDI control law, barometer upgrade or ToF + optical flow, free flight, full-system + RF re-profiling.</p>
+    </section>
+
+    <section class="block">
+      <h2>DISCUSSION</h2>
+
+      <p><b>Altitude-EKF deficit.</b> The BMP180 trades resolution, rate and noise for cost; the fix is a better barometer or ToF + optical-flow sensing — scheduled as FC_v02 work.</p>
+
+      <p><b>System-level assessment.</b> Layered architecture separates sensing, estimation and platform concerns; timing is quantified, not assumed; sensing limits are reported openly.</p>
+
+      <p><b>Positioning.</b> No platform in the reviewed set publishes a full-system determinism trace together with an architectural ruleset [1,2,4,5].</p>
+    </section>
+  </div>
+
+  <!-- ============ ROW 5 — REFERENCES (full width) ============ -->
+  <section class="block refs">
+    <h2>REFERENCES</h2>
+    <ol>
+      <li>PX4 Dev Team. (n.d.). <i>Flight controller (autopilot) hardware</i>. PX4 User Guide. https://docs.px4.io/main/en/flight_controller/</li>
+      <li>ArduPilot Dev Team. (n.d.). <i>ESP32 based autopilot</i>. ArduPilot Developer Guide. https://ardupilot.org/dev/docs/esp32-autopilot.html</li>
+      <li>Espressif Systems. (n.d.). FreeRTOS. In <i>ESP-IDF programming guide (v5.x)</i>. https://docs.espressif.com/projects/esp-idf/</li>
+      <li>Rico, R., Rico-Azagra, J., &amp; Gil-Martínez, M. (2022). Hardware and RTOS design of a flight controller for professional applications. <i>IEEE Access</i>. https://doi.org/10.1109/ACCESS.2022.3232749</li>
+      <li>Cheng, Z., West, R., &amp; Einstein, C. (2018). End-to-end analysis and design of a drone flight controller. In <i>Proceedings of the International Conference on Embedded Software (EMSOFT)</i>.</li>
+      <li>Cervin, A., Henriksson, D., Lincoln, B., Eker, J., &amp; Årzén, K.-E. (2003). How does control timing affect performance? <i>IEEE Control Systems Magazine, 23</i>(3), 16–30.</li>
+    </ol>
+  </section>
+
+  <!-- ============ FUNDING ACKNOWLEDGMENT ============ -->
+  <div class="ack">
+    <b>Acknowledgment.</b> This research is funded by Vietnam National University HoChiMinh City (VNU-HCM) under grant number SVOISP-2025-CK-57. We acknowledge Ho Chi Minh City University of Technology (HCMUT), VNU-HCM for supporting this study.
+  </div>
+
+  <!-- ============ FOOTER ============ -->
+  <div class="foot">
+    <span>Structural draft — layout and content only; final styling to be applied in Affinity Designer. Dashed boxes are figure placeholders; figures must be exported before submission. No statement herein implies that the vehicle has flown.</span>
+    <span style="white-space: nowrap;">2026-11-26</span>
+  </div>
+
+</div>
+
+<!-- ==== injected export toolbar: full-page PNG / PDF ==== -->
+<style id="xport-style">
+#xport{position:fixed;top:14px;right:14px;z-index:2147483000;display:flex;gap:8px;
+  font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif}
+#xport button{cursor:pointer;padding:8px 13px;border-radius:8px;border:1px solid #8a8a8a;
+  background:#ffffff;color:#111111;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#xport button:hover{border-color:#333333}
+@media print{#xport{display:none}}
+</style>
+<div id="xport">
+  <button id="xport-png" type="button">Export PNG</button>
+  <button id="xport-pdf" type="button">Export PDF</button>
+</div>
+<script id="xport-script">
+(function(){
+  if (window.__xportLoaded) return; window.__xportLoaded = true;
+  function collectCss(){
+    var out='';
+    Array.prototype.forEach.call(document.styleSheets,function(s){
+      try{ Array.prototype.forEach.call(s.cssRules,function(r){ out += r.cssText + '\n'; }); }catch(e){}
+    });
+    return out;
+  }
+  function baseName(){
+    var t=(document.title||'export').trim().replace(/[^\w.\- ]+/g,'').replace(/\s+/g,'-');
+    return t || 'export';
+  }
+  function pageXml(w,h){
+    var clone=document.body.cloneNode(true);
+    var kill=clone.querySelectorAll('#xport,.toolbar,script');
+    for(var i=0;i<kill.length;i++){ kill[i].parentNode.removeChild(kill[i]); }
+    var style=document.createElement('style');
+    style.textContent=collectCss();
+    clone.insertBefore(style, clone.firstChild);
+    var bodyXml=new XMLSerializer().serializeToString(clone);
+    return '<?xml version="1.0" encoding="UTF-8"?>'+
+      '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'+
+      '<foreignObject width="100%" height="100%">'+ bodyXml +
+      '</foreignObject></svg>';
+  }
+  function render(scale,cb){
+    var bar=document.getElementById('xport');
+    if(bar) bar.style.display='none';
+    var w=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);
+    var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);
+    if(bar) bar.style.display='';
+    var c=document.createElement('canvas');
+    c.width=Math.min(w*scale,16000); c.height=Math.min(h*scale,16000);
+    var ctx=c.getContext('2d');
+    ctx.fillStyle=getComputedStyle(document.body).backgroundColor||'#ffffff';
+    ctx.fillRect(0,0,c.width,c.height);
+    var img=new Image();
+    img.onload=function(){ ctx.drawImage(img,0,0,c.width,c.height); cb(c,{w:w,h:h}); };
+    img.onerror=function(){ alert('Export failed: this page could not be rendered.'); };
+    img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(pageXml(w,h))));
+  }
+  function download(name,blob){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  }
+  function toPdf(jpeg,iw,ih,wPt,hPt){
+    var chunks=[],len=0,off={};
+    function push(x){ var b=(typeof x==='string')?new TextEncoder().encode(x):x; chunks.push(b); len+=b.length; }
+    push('%PDF-1.4\n');
+    off[1]=len; push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    off[2]=len; push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    off[3]=len; push('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+wPt.toFixed(2)+' '+hPt.toFixed(2)+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    off[4]=len; push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+iw+' /Height '+ih+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n');
+    push(jpeg); push('\nendstream\nendobj\n');
+    var stream='q '+wPt.toFixed(2)+' 0 0 '+hPt.toFixed(2)+' 0 0 cm /Im0 Do Q';
+    off[5]=len; push('5 0 obj\n<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream\nendobj\n');
+    var xrefPos=len, xref='xref\n0 6\n0000000000 65535 f \n';
+    for(var i=1;i<=5;i++){ var s=String(off[i]); while(s.length<10)s='0'+s; xref+=s+' 00000 n \n'; }
+    xref+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF';
+    push(xref);
+    return new Blob(chunks,{type:'application/pdf'});
+  }
+  document.getElementById('xport-png').addEventListener('click',function(){
+    render(2,function(c){ c.toBlob(function(b){ download(baseName()+'.png',b); },'image/png'); });
+  });
+  document.getElementById('xport-pdf').addEventListener('click',function(){
+    render(2,function(c,dims){
+      c.toBlob(function(jb){
+        jb.arrayBuffer().then(function(ab){
+          var pt=0.75;
+          download(baseName()+'.pdf',toPdf(new Uint8Array(ab),c.width,c.height,dims.w*pt,dims.h*pt));
+        });
+      },'image/jpeg',0.95);
+    });
+  });
+})();
+</script>
+<!-- ==== end injected export toolbar ==== -->
+</body>
+</html>
