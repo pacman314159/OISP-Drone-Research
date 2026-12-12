@@ -311,7 +311,7 @@ To maintain high readability and clean git diffs across developers, all C++ code
 | `[0055]` | ESP32-S3-Only Target Strategy & Retirement of the STM32 Port Placeholder | Section 2 (Layer 1 Target Directories), Section 1 (Target Hardware Isolation) |
 | `[0056]` | Logging Is Advisory — SD Storage Health Never Gates Flight | Section 4 (Pre-Flight Gating & Safety Domain), Section 2 (Blackbox) |
 | `[0057]` | SystemView JTAG Capture Is a Short-Snapshot Tool; Full-System Statistics Require PSRAM/SD | Section 3 (Timing Instrumentation & Trace Transport), Section 2 (Layer 4 Blackbox) — capture procedure historical |
-| `[0058]` | SystemView Deleted: PSRAM-SD Tracer Is the Sole Timing Transport | Section 3 (Timing Instrumentation & Trace Transport), Section 2 (Layer 3 Middleware & Layer 4 Blackbox Trace Pump) |
+| `[0058]` | SystemView Deleted: PSRAM-SD Tracer Is the Sole Timing Transport | Section 3 (Timing Instrumentation & Trace Transport), Section 2 (Layer 3 Middleware; Layer 4 Blackbox) |
 
 
 
