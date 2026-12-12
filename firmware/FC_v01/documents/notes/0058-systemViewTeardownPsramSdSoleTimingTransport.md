@@ -9,6 +9,7 @@ references:
   - "[[0006-taskCreationConfigEnumsAndTaskArgsPassingDecision]]"
   - "[[0007-systemViewTracingAndRTOSTimingAnalysisConventions]]"
   - "[[0041-seggerSystemViewExclusionForSetupAndCalibrationTasks]]"
+  - "[[0049-firmwareRefactoringAuditSessionSummaryAndVerification]]"
   - "[[0056-loggingOptionalAdvisoryStorageHealthAndNonGatingFlightPolicy]]"
   - "[[0057-systemViewJtagShortSnapshotCeilingAndPsramSdEscalation]]"
 ---
@@ -122,5 +123,6 @@ Not deleted, deliberately: the OISP competition report/poster (historical text d
 - [[0057-systemViewJtagShortSnapshotCeilingAndPsramSdEscalation]]: measured the TRAX bandwidth ceiling and escalated to PSRAM/SD — the direct cause of the deletion. Its §5 tracer design is the implementation this note now names as the only transport.
 - [[0041-seggerSystemViewExclusionForSetupAndCalibrationTasks]]: **retired in full.** Its "zero SystemView instrumentation in calibration tasks" rule is subsumed by the per-`TaskIDs` coverage rule (§4.3): every task ID, calibration included, carries exactly one `TRACE` pair, which can only be correct if the marker wraps the iteration's work and not a settling delay.
 - [[0056-loggingOptionalAdvisoryStorageHealthAndNonGatingFlightPolicy]]: SD logging is advisory and self-contained; the trace stream is a separate, bench-only high-rate channel.
+- [[0049-firmwareRefactoringAuditSessionSummaryAndVerification]]: audit closeout whose SystemView instrumentation item (§2.2 item 7) is retired by this teardown.
 - [[0006-taskCreationConfigEnumsAndTaskArgsPassingDecision]]: `TaskIDs` is the centralized enum whose membership defines marker coverage and the trace task table.
 - **Code**: `include/config.h` (`ENABLE_SD_TRACE`), `src/middleware/trace_hooks.h` (macro contract), `src/middleware/trace_sd.{h,cpp}` (ring, ledgers, `k_trace_task_names[]` + `static_assert`), `src/core/blackbox/trace_sd_task.{h,cpp}` (SD pump), `src/middleware/ipc.cpp` (no trace registration), `analyzers/lib/trace_sd.py` (parser).

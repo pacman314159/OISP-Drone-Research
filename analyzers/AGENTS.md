@@ -100,7 +100,7 @@ a record and must not be revived as a live tool.
 
 - Single-use: `NNNN_<slug>.<ext>`, slug = lowercase `snake_case`.
 - Data: `PREFIX_NNNN.<ext>`, extension preserves the real format
-  (`.BIN`, `.SVDat`, `.csv`, `.json`).
+  (`.BIN`, `.csv`, `.json`).
 - Tools/libs: stable `snake_case` names, no number prefix.
 - No spaces in new filenames.
 

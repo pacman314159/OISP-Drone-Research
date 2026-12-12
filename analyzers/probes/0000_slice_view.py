@@ -35,7 +35,7 @@ segments = [
     # Yield while waiting next transaction
     (4.574, 0.357, "System / Idle", "#7f7f7f", "Idle / Interrupts (I2C transfer)"),
     # ACCEL_GYRO_DAQ resumes -> Sub-slice 3
-    (4.931, 0.109, "ACCEL_GYRO_DAQ", "#1f77b4", "Sub-slice 3: Calc & Push (137 us)\nSYSVIEW_END @ 5.040 ms")
+    (4.931, 0.109, "ACCEL_GYRO_DAQ", "#1f77b4", "Sub-slice 3: Calc & Push (137 us)\nTRACE_END @ 5.040 ms")
 ]
 
 # Track Y positions for contexts
@@ -66,7 +66,7 @@ ax.add_patch(marker_rect)
 ax.text(3.38, 5.65, "Pass #1 Window: 1678 us (Worst-Case Execution Time / WCET)", color='red', fontweight='bold', fontsize=11)
 
 # Annotations
-ax.annotate("SYSVIEW_START(0)\n(t = 3.362 ms)", xy=(3.362, 4), xytext=(3.22, 4.8),
+ax.annotate("TRACE_START(0)\n(t = 3.362 ms)", xy=(3.362, 4), xytext=(3.22, 4.8),
             arrowprops=dict(facecolor='black', shrink=0.05, width=1, headwidth=6), fontsize=9, fontweight='bold')
 
 ax.annotate("vTaskPriorityInherit\n(i2c0_mutex contention)", xy=(3.403, 3), xytext=(3.42, 3.5),
@@ -75,7 +75,7 @@ ax.annotate("vTaskPriorityInherit\n(i2c0_mutex contention)", xy=(3.403, 3), xyte
 ax.annotate("vTaskPriorityDisinherit\n(Mutex released)", xy=(4.209, 2), xytext=(4.05, 1.2),
             arrowprops=dict(facecolor='green', shrink=0.05, width=1, headwidth=6), fontsize=9, color='green', fontweight='bold')
 
-ax.annotate("SYSVIEW_END(0)\n(t = 5.040 ms)", xy=(5.040, 4), xytext=(4.95, 4.8),
+ax.annotate("TRACE_END(0)\n(t = 5.040 ms)", xy=(5.040, 4), xytext=(4.95, 4.8),
             arrowprops=dict(facecolor='black', shrink=0.05, width=1, headwidth=6), fontsize=9, fontweight='bold')
 
 ax.set_yticks([0, 1, 2, 3, 4, 5])
