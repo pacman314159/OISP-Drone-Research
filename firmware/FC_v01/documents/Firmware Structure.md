@@ -29,6 +29,8 @@ references:
   - "[[0054-baselineCommitWorktreeRetirementAndOnedriveGitHazard]]"
   - "[[0055-esp32OnlyTargetStrategyAndStm32PortRetirement]]"
   - "[[0056-loggingOptionalAdvisoryStorageHealthAndNonGatingFlightPolicy]]"
+  - "[[0057-systemViewJtagShortSnapshotCeilingAndPsramSdEscalation]]"
+  - "[[0058-systemViewTeardownPsramSdSoleTimingTransport]]"
 ---
 
 # FC_v01 Firmware Architecture & Structure Specification
@@ -90,13 +92,14 @@ The codebase is organized into **5 decoupled structural layers**:
   - `src/core/actuator/`: Motor/ESC output task runner and the (currently commented-out) mixer ([`motor_tasks.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/actuator/motor_tasks.cpp), [`motor_tasks.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/actuator/motor_tasks.h)).
   - `src/core/safety/`: Pre-flight gate evaluation and safety-status aggregation ([`preflight_checks.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/safety/preflight_checks.cpp), [`safety_types.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/safety/safety_types.h)).
   - `src/core/telemetry/`: Telemetry streaming protocols and wireless OTA update management ([`ble_telem_tasks.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/telemetry/ble_telem_tasks.cpp), [`ble_ota_tasks.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/telemetry/ble_ota_tasks.cpp)).
-  - `src/core/blackbox/`: High-frequency flight data storage and SD card snapshot logger ([`sd_logger_task.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/blackbox/sd_logger_task.cpp), [`sd_logger_task.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/blackbox/sd_logger_task.h)).
+  - `src/core/blackbox/`: High-frequency flight data storage and SD card snapshot logger ([`sd_logger_task.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/blackbox/sd_logger_task.cpp), [`sd_logger_task.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/blackbox/sd_logger_task.h)); also hosts the timing-trace SD pump ([`trace_sd_task.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/blackbox/trace_sd_task.cpp), priority 1, bench capture only — see §3).
   - `src/core/interface/`: Human-machine and status indication — the status-LED pattern worker (`interface_tasks.cpp`, 100 Hz pattern service fed by `led_cmd_queue`) and user-button debounce/ISR wiring.
 
 #### Layer 3: Middleware & Centralized Inter-Task IPC Layer
 - **Directory**: [`src/middleware/`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware)
   - Centralizes all inter-task communication primitives, hardware ISR routing, and lock-free thread-safe queues ([`ipc.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/ipc.h), [`ipc.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/ipc.cpp)).
   - Contains thread-safe lock-free static ring buffers ([`ring_buffer.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/ring_buffer.h)) and critical section macros ([`critical_section.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/critical_section.h)).
+  - Hosts the sole timing-trace transport: the `TRACE_START`/`TRACE_END` hook header ([`trace_hooks.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/trace_hooks.h)) and the PSRAM ring behind it ([`trace_sd.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/trace_sd.h), [`trace_sd.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/trace_sd.cpp)) — see §3 and `[0058]`. There is no JTAG/SystemView transport.
 
 #### Layer 2: Sensor & Peripheral Drivers Layer
 - **Directory**: [`src/drivers/`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/drivers)
@@ -146,6 +149,16 @@ Priority values span **4 logical levels** — `1` LOW, `2` MEDIUM, `3` HIGH, `4`
 
 ### Deterministic Periodic Delay Policy
 All periodic sensor tasks and control loops MUST use `vTaskDelayUntil(&last_wake_time, period_ticks)` rather than standard `vTaskDelay()`. This ensures zero execution phase drift across iterations.
+
+### Timing Instrumentation & Trace Transport (`TRACE_START` / `TRACE_END`)
+All per-task timing evidence is produced by **one** transport. Task code opens `TRACE_START(<TASK>_ID)` at the top of its loop body and closes `TRACE_END(<TASK>_ID)` after it; [`trace_hooks.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/trace_hooks.h) forwards those macros to `trace_sd_start/end` ([`trace_sd.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/trace_sd.cpp)) when `ENABLE_SD_TRACE = 1`, and makes them inline no-ops otherwise ([`include/config.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/include/config.h)).
+
+- **Full-loop iteration boundary**: a marker wraps the *complete* iteration — internal I2C/SPI yields and preemptions included — never an internal sub-slice. Period and frequency are computed from consecutive full-loop starts, jitter is the standard deviation of the full-loop period, durations are reported in microseconds and frequencies in hertz ([Note 0007] §5).
+- **Coverage is per `TaskIDs` entry**: every task ID carries exactly one `TRACE` pair **and** one name row in `k_trace_task_names[]` (`src/middleware/trace_sd.cpp`), enforced by a `static_assert(... == TASK_COUNT)`. A missing row is a compile error, not a silently unnamed channel — calibration workers included ([Note 0007] §9, `[0041]` retired).
+- **Blocking waits stay outside the marker**, and exactly one `TRACE_END` closes each `TRACE_START` on every executed path ([Note 0007] §9 Rules 2-3).
+- **Capture is non-blocking by construction**: `trace_sd_end()` appends one 12-byte `TraceRec` to a 4 MB PSRAM ring, dropping (and counting) records instead of ever stalling a loop; [`trace_sd_task.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/core/blackbox/trace_sd_task.cpp) drains the ring to MicroSD, and `analyzers/lib/trace_sd.py` parses the result on the host.
+- **Bench only**: the flight environment builds with `ENABLE_SD_TRACE = 0`; a trace build is never flashed for flight (`[0057]` §5.3).
+- **There is no JTAG/SystemView tier.** The former SEGGER SystemView-over-TRAX transport, its analyzers (`sysview_report.py`, SVDat/CSV artifacts) and every `CONFIG_APPTRACE_*` / `CONFIG_SYSVIEW_*` option were deleted outright on 2026-12-12 — see `[0058]`; the measured TRAX bandwidth ceiling that motivated the deletion is `[0057]` §3.5. The OISP competition report/poster still describe those captures and are intentionally left as historical text.
 
 ---
 
@@ -248,7 +261,7 @@ To maintain high readability and clean git diffs across developers, all C++ code
 | `[0003]` | Layer 1 SIMD HAL Architecture & Zero-Fallback Rule | Section 5 (SIMD Zero-Fallback & Layer Purity) |
 | `[0004]` | Multi-Type SIMD Hardware Acceleration & ESP-DSP Integration | Section 5 (Multi-Type SIMD, Matrix, ESP-DSP) |
 | `[0006]` | Centralized Task Parameter Enums, Mandatory TaskIDs & Direct Driver Pointer Argument Passing | Section 3 (Task Config & TaskIDs) |
-| `[0007]` | SEGGER SystemView Trace Instrumentation, OpenOCD Dual-Core Setup & RTOS Loop Profiling Conventions | Section 3 (Timing & Tracing Guardrails) |
+| `[0007]` | RTOS Loop Profiling Conventions & Trace Instrumentation (SystemView/JTAG Capture Tier Retired) | Section 3 (Timing Instrumentation & Trace Transport) |
 | `[0008]` | Layer 4 Sensor Preprocessing & Calibration Pipeline Architecture | Section 3 (Sensor Preprocessing & Core Tasks) |
 | `[0009]` | Distinct BLE GATT Characteristic UUID Isolation per Telemetry & OTA Stream Decision | Section 4 (BLE Telemetry Architecture) |
 | `[0010]` | BLE Minimum Packet Frequency and Dual-Trigger Flush Architecture | Section 4 (Telemetry Timing & Flushes) |
@@ -281,7 +294,7 @@ To maintain high readability and clean git diffs across developers, all C++ code
 | `[0038]` | Layer 3 OSAL & IPC Boundary Enforcement, Domain Struct Decoupling, and Interface Tasks Consolidation | Section 3 (Layer 4 Interface Tasks), Section 4 (Layer 3 IPC & OSAL Boundaries) |
 | `[0039]` | On-Demand BLE OTA Architecture in DEVELOPMENT State & Dependency Inversion | Section 3 (OTA Task Lifecycle), Section 4 (BLE OTA Gating) |
 | `[0040]` | FSM Calibration Terminal State & Mandatory Reboot Boundary Architectural Decision | Section 2 (Layer 5 App Domain), Section 3 (FSM), Section 4 (Calibration Persistence & Lifecycle) |
-| `[0041]` | SEGGER SystemView Tracing Scope & Exclusion of Maintenance and Calibration Tasks | Section 3 (Timing & Tracing Guardrails), Section 4 (SystemView Tracing & Task Markers) |
+| `[0041]` | SEGGER SystemView Tracing Scope & Exclusion of Maintenance and Calibration Tasks (Retired) | Section 3 (Timing Instrumentation & Trace Transport) — retired; the calibrator exclusion is reversed |
 | `[0042]` | Layer 5 Exclusive Task Suspension Authority & Layer 4 OTA Decoupling Architecture | Section 2 (Layer 5 App Authority), Section 3 (Task Lifecycle), Section 4 (BLE OTA Architecture) |
 | `[0043]` | Layer 2 Driver Decoupling from Layer 4 Math and Direct Layer 1 SIMD Scaling Architecture | Section 2 (Drivers Layer), Section 5 (SIMD HAL Integration) |
 | `[0044]` | System Physical Parameters, Mass Budget & Plant Inertia Estimation | Section 1 (Physical System Constants & Airframe Model) |
@@ -297,6 +310,8 @@ To maintain high readability and clean git diffs across developers, all C++ code
 | `[0054]` | Single Baseline Commit, Worktree Retirement & OneDrive-Resident Git Hazard | Not architectural — repository history, branch/worktree lifecycle and `.git` residency |
 | `[0055]` | ESP32-S3-Only Target Strategy & Retirement of the STM32 Port Placeholder | Section 2 (Layer 1 Target Directories), Section 1 (Target Hardware Isolation) |
 | `[0056]` | Logging Is Advisory — SD Storage Health Never Gates Flight | Section 4 (Pre-Flight Gating & Safety Domain), Section 2 (Blackbox) |
+| `[0057]` | SystemView JTAG Capture Is a Short-Snapshot Tool; Full-System Statistics Require PSRAM/SD | Section 3 (Timing Instrumentation & Trace Transport), Section 2 (Layer 4 Blackbox) — capture procedure historical |
+| `[0058]` | SystemView Deleted: PSRAM-SD Tracer Is the Sole Timing Transport | Section 3 (Timing Instrumentation & Trace Transport), Section 2 (Layer 3 Middleware & Layer 4 Blackbox Trace Pump) |
 
 
 

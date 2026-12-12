@@ -5,7 +5,7 @@
 #include "config.h"
 #include "middleware/ipc.h"
 #include "middleware/critical_section.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 
 #include "drivers/storage/flash_storage_driver.h"
 
@@ -49,7 +49,7 @@ void accel_gyro_preprocess_task(void* arg){
 
     if(!calib_get_data().is_valid) continue;
 
-    SYSVIEW_START(task_id); //=========================================================================
+    TRACE_START(task_id); //=========================================================================
 
     a_raw = accel_raw.front();
     g_raw = gyro_raw.front();
@@ -65,7 +65,7 @@ void accel_gyro_preprocess_task(void* arg){
     gyro.push(g_clean);
     filtered_accel_gyro_timestamp.push(ts_us);
 
-    SYSVIEW_END(task_id); //=========================================================================
+    TRACE_END(task_id); //=========================================================================
   }
 }
 
@@ -88,7 +88,7 @@ void mag_preprocess_task(void* arg){
 
     if(!calib_get_data().is_valid) continue;
 
-    SYSVIEW_START(task_id); //=========================================================================
+    TRACE_START(task_id); //=========================================================================
 
     m_raw = mag_raw.front();
     ts_us = raw_mag_timestamp.front();
@@ -101,6 +101,6 @@ void mag_preprocess_task(void* arg){
     mag.push(m_clean);
     filtered_mag_timestamp.push(ts_us);
 
-    SYSVIEW_END(task_id); //=========================================================================
+    TRACE_END(task_id); //=========================================================================
   }
 }

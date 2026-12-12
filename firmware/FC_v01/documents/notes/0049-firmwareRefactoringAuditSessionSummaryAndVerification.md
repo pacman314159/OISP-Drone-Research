@@ -18,6 +18,7 @@ references:
   - "[[0048-halSpiInterfaceSegregationAndSdCardDriverDecoupling]]"
   - "[[0053-layer3IpcAccessorSplitTaskRegistrySerializationAndHalOtaBoundary]]"
   - "[[0054-baselineCommitWorktreeRetirementAndOnedriveGitHazard]]"
+  - "[[0058-systemViewTeardownPsramSdSoleTimingTransport]]"
 ---
 
 # Zettel 0049: Firmware Architecture Audit, Refactoring Session Summary & Build Verification
@@ -52,7 +53,7 @@ This sprint resolved all high-priority architectural inversions, safety hazards,
 4. **RC Scheduling Starvation**: Reduced blocking queue timeout from 30 ms to 5 ms in `rc_receiver_task.cpp`.
 5. **Blackbox Struct Alignment**: Added `_pad[3]` to `PktAttQuat` in `sd_logger_task.cpp` to prevent binary stream misalignment.
 6. **FSM Calibration Loop Deadlock** (`[[0040-fsmCalibrationTerminalStateAndRebootBoundaryDecision]]`): Formalized CALIB as terminal state requiring hardware reboot.
-7. **SystemView Tracing Exclusion** (`[[0041-seggerSystemViewExclusionForSetupAndCalibrationTasks]]`): Removed SystemView overhead from setup and calibration tasks.
+7. **SystemView Tracing Exclusion** (`[[0041-seggerSystemViewExclusionForSetupAndCalibrationTasks]]`): Removed SystemView overhead from setup and calibration tasks. *Retired 2026-12-12: the exclusion and the transport were both deleted — the PSRAM→SD tracer now covers every `TaskIDs` entry, calibration included (`[[0058-systemViewTeardownPsramSdSoleTimingTransport]]`).*
 8. **Mathematical Library Refactoring**: Modernized `src/core/math/lpf.h` with OOP encapsulation and removed `<Arduino.h>` dependency.
 
 ### 2.3 Knowledge Vault & Graphify Hygiene

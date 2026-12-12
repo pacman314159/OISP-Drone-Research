@@ -11,7 +11,7 @@
 #include <esp_timer.h>
 
 #include "middleware/ipc.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "middleware/trace_sd.h"
 #include "core/blackbox/sd_logger_task.h"
 #include "drivers/storage/sd_card_driver.h"
@@ -312,7 +312,7 @@ void trace_sd_task(void* arg){
       for(;;) xTaskNotifyWait(0, 0, nullptr, portMAX_DELAY);
     }
 
-    SYSVIEW_START(TASK_SD_LOGGER_ID);
+    TRACE_START(TASK_SD_LOGGER_ID);
 
     now = xTaskGetTickCount();
 
@@ -405,7 +405,7 @@ void trace_sd_task(void* arg){
       }
     }
 
-    SYSVIEW_END(TASK_SD_LOGGER_ID);
+    TRACE_END(TASK_SD_LOGGER_ID);
   }
 }
 

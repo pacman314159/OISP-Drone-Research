@@ -4,7 +4,7 @@
 #include "config.h"
 #include "middleware/ipc.h"
 #include "middleware/critical_section.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "core/sensor/calib.h"
 
 // =============================================================================
@@ -28,7 +28,7 @@ void ekf_roll_pitch_task(void* arg){
 
     if(ekf == nullptr || accel.empty() || gyro.empty() || filtered_accel_gyro_timestamp.empty()) continue;
 
-    SYSVIEW_START(task_id); //=========================================================================
+    TRACE_START(task_id); //=========================================================================
 
     Vec3<float> a_sample = accel.front();
     Vec3<float> g_sample = gyro.front();
@@ -52,7 +52,7 @@ void ekf_roll_pitch_task(void* arg){
       att_timestamp.push(ts_us);
     }
 
-    SYSVIEW_END(task_id); //=========================================================================
+    TRACE_END(task_id); //=========================================================================
   }
 }
 
@@ -76,7 +76,7 @@ void ekf_yaw_task(void* arg){
     uint32_t ts_us = filtered_mag_timestamp.front();
     if(ts_us == last_mag_ts_us) continue; // Skip redundant updates if no new sample
 
-    SYSVIEW_START(task_id); //=========================================================================
+    TRACE_START(task_id); //=========================================================================
 
     Vec3<float> m_sample = mag.front();
     last_mag_ts_us = ts_us;
@@ -86,7 +86,7 @@ void ekf_yaw_task(void* arg){
       xSemaphoreGive(ekf_state_mutex);
     }
 
-    SYSVIEW_END(task_id); //=========================================================================
+    TRACE_END(task_id); //=========================================================================
   }
 }
 
@@ -108,7 +108,7 @@ void ekf_altitude_task(void* arg){
 
     if(alt_ekf == nullptr || accel.empty() || att_quat.empty() || filtered_accel_gyro_timestamp.empty()) continue;
 
-    SYSVIEW_START(task_id); //=========================================================================
+    TRACE_START(task_id); //=========================================================================
 
     Vec3<float> a_sample = accel.front();
     Vec4 q_sample = att_quat.front();
@@ -144,6 +144,6 @@ void ekf_altitude_task(void* arg){
     alt_state.push(output);
     alt_timestamp.push(ts_us);
 
-    SYSVIEW_END(task_id); //=========================================================================
+    TRACE_END(task_id); //=========================================================================
   }
 }

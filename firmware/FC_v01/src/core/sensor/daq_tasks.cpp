@@ -2,7 +2,7 @@
 #include "daq_tasks.h"
 #include "config.h"
 #include "middleware/ipc.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "drivers/imu/mpu6050.h"
 #include "drivers/imu/hmc5883l.h"
 #include "drivers/baro/bmp180.h"
@@ -27,7 +27,7 @@ void accel_gyro_daq_task(void* arg){
       last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(task_id); //=========================================================================
+    TRACE_START(task_id); //=========================================================================
 
     uint32_t ts_us = static_cast<uint32_t>(micros());
 
@@ -42,7 +42,7 @@ void accel_gyro_daq_task(void* arg){
       }
     }
 
-    SYSVIEW_END(task_id); //=========================================================================
+    TRACE_END(task_id); //=========================================================================
   }
 }
 
@@ -63,7 +63,7 @@ void mag_daq_task(void* arg){
     if((now - last_wake_time) > (period_ticks * 2)) last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(task_id); //=========================================================================
+    TRACE_START(task_id); //=========================================================================
     
     uint32_t ts_us = static_cast<uint32_t>(micros());
 
@@ -78,7 +78,7 @@ void mag_daq_task(void* arg){
       }
     }
 
-    SYSVIEW_END(task_id); //=========================================================================
+    TRACE_END(task_id); //=========================================================================
   }
 }
 
@@ -116,7 +116,7 @@ void baro_daq_task(void* arg){
     if((now - last_wake_time) > (period_ticks * 2)) last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(task_id); //=========================================================================
+    TRACE_START(task_id); //=========================================================================
 
     uint32_t ts_us = static_cast<uint32_t>(micros());
 
@@ -154,7 +154,7 @@ void baro_daq_task(void* arg){
       }
     }
 
-    SYSVIEW_END(task_id); //=========================================================================
+    TRACE_END(task_id); //=========================================================================
   }
 }
 

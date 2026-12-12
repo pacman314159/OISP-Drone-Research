@@ -6,10 +6,14 @@ and maintain the INDEX.md ledger.
 Two independent sequences:
   * probes/ + artifacts/ + archive/ share ONE global 4-digit sequence (0000+).
   * data/ uses 3-character type prefixes, each with its own 4-digit sequence
-    (LOG_0000, TRC_0000, SVD_0000, SVC_0000, BNC_0000, CAL_0000, SIM_0000,
-     IMP_0000, REF_0000).
+    (LOG_0000, TRC_0000, BNC_0000, CAL_0000, SIM_0000, IMP_0000, REF_0000).
 
 IDs are never reused and existing artifacts are never renumbered.
+
+The ``SVD`` / ``SVC`` prefixes (SystemView ``.SVDat`` / CSV) are RETIRED as of
+the 2026-12-12 SystemView teardown. They stay in ``DATA_PREFIXES`` only so a new
+dataset can never take a retired JTAG capture's number; ``next_data_id`` still
+works for them by design.
 """
 from __future__ import annotations
 
@@ -27,8 +31,8 @@ INDEX = ROOT / "INDEX.md"
 DATA_PREFIXES = {
     "LOG": "blackbox flight log (firmware-assigned)",
     "TRC": "PSRAM trace capture (firmware-assigned)",
-    "SVD": "SystemView binary capture (.SVDat)",
-    "SVC": "SystemView CSV export",
+    "SVD": "RETIRED 2026-12-12 - SystemView binary capture (.SVDat), never reused",
+    "SVC": "RETIRED 2026-12-12 - SystemView CSV export, never reused",
     "BNC": "thrust-bench run set",
     "CAL": "calibration dataset",
     "SIM": "synthetic/simulated dataset",

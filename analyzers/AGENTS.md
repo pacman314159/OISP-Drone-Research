@@ -36,13 +36,16 @@ prefix has its own counter starting at `0000`.
 |---|---|---|
 | `LOG` | blackbox flight log | firmware (imported as-is) |
 | `TRC` | PSRAM trace capture | firmware (imported as-is) |
-| `SVD` | SystemView binary capture (`.SVDat`) | registry |
-| `SVC` | SystemView CSV export | registry |
 | `BNC` | thrust-bench run set | registry |
 | `CAL` | calibration dataset | registry |
 | `SIM` | synthetic/simulated dataset | registry |
 | `IMP` | imported external measurement | registry |
 | `REF` | reference / golden data | registry |
+
+- `SVD` / `SVC` (SystemView `.SVDat` / CSV) are **retired** as of the
+  2026-12-12 SystemView teardown: the data files are deleted and the prefixes
+  are never reused. They stay reserved in `DATA_PREFIXES` so no new dataset can
+  collide with a retired JTAG capture's number.
 
 - Allocate with `python lib/run_registry.py next-data PREFIX`.
 - `LOG` / `TRC` keep the firmware's number; never renumber them.
@@ -73,7 +76,10 @@ Placement rule:
 - Superseded but historically relevant → `archive/`, keep its original name/number.
 
 Never create top-level data or output folders (`img/`, `log/`, `testdata/`,
-`SysView data/`, `binary_black_box_data/` are retired).
+`SysView data/`, `binary_black_box_data/` are retired). The SystemView tooling,
+its `data/SVD_*`/`data/SVC_*` files and `artifacts/legacy/sysview/` were deleted
+in the 2026-12-12 teardown; `archive/sysview_core0_analyzer.py` is kept only as
+a record and must not be revived as a live tool.
 
 ## 2. Ledger rules (`INDEX.md`)
 
@@ -105,7 +111,8 @@ Never create top-level data or output folders (`img/`, `log/`, `testdata/`,
 - The packet map must cover **all** types `0x01–0x0B`; omitted types
   (`0x0A` RC, `0x0B` ALT) desynchronise the stream.
 - One trace parser only: `lib/trace_sd.py` (`read_trace`, `analyse`,
-  `reconstruct_times`). One SystemView parser: `tools/sysview_report.py`.
+  `reconstruct_times`). It is the only timing parser: SystemView CSV/JTAG
+  captures no longer exist, so do not add a second timing parser.
 - Scripts in `tools/` and `probes/` that import `lib/` must add it to
   `sys.path`:
 
@@ -157,7 +164,6 @@ Never create top-level data or output folders (`img/`, `log/`, `testdata/`,
 | `lib/trace_sd.py` (CLI) | `data/TRC_*.BIN` | `report.md`, `table.csv`, `period_hist.png` |
 | `tools/flight_analyzer.py` | `data/LOG_*.BIN` | figures in `artifacts/flight_img/`, log in `artifacts/flight_log/` |
 | `tools/log_inventory.py` | `data/LOG_*.BIN` | stdout inventory |
-| `tools/sysview_report.py` | `data/SVC_*.csv` | `report.md`, plots |
 | `tools/fig5_fft_baro.py` | `data/LOG_0032.BIN` | `competition_documents/report_oisp/imgs/fig5_*.png` |
 | `tools/fig5_ekf.py` | `data/LOG_0035.BIN` | `competition_documents/report_oisp/imgs/fig5_ekf_output.png` |
 | `tools/poster_ekf.py` | `data/LOG_0037.BIN` | `competition_documents/poster_oisp/img/poster_ekf_output.png` |

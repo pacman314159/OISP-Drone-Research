@@ -5,7 +5,7 @@
 #include "config.h"
 #include "middleware/ipc.h"
 #include "middleware/critical_section.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "drivers/led/ws2812.h"
 #include "core/interface/user_button.h"
 #include "core/interface/interface_tasks.h"
@@ -834,7 +834,7 @@ void fsm_task(void* arg){
       last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(TASK_FSM_ID); //======================================================
+    TRACE_START(TASK_FSM_ID); //======================================================
 
     uint8_t btn_evts = ipc_pop_btn_events();
     if((btn_evts & BTN_EVT_SHORT_CLICK) != 0) fsm_set_event(EVT_BTN_SHORT_CLICK);
@@ -860,6 +860,6 @@ void fsm_task(void* arg){
       default:                                                  break;
     }
 
-    SYSVIEW_END(TASK_FSM_ID); //==================================================
+    TRACE_END(TASK_FSM_ID); //==================================================
   }
 }

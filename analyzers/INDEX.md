@@ -10,13 +10,16 @@ counters.
 |---|---|
 | LOG | blackbox flight log (firmware-assigned) |
 | TRC | PSRAM trace capture (firmware-assigned) |
-| SVD | SystemView binary capture (.SVDat) |
-| SVC | SystemView CSV export |
 | BNC | thrust-bench run set |
 | CAL | calibration dataset |
 | SIM | synthetic/simulated dataset |
 | IMP | imported external measurement |
 | REF | reference / golden data |
+
+> **Retired prefixes (2026-12-12):** `SVD` (SystemView `.SVDat`) and `SVC`
+> (SystemView CSV) were retired with the SystemView teardown. Their files are
+> deleted and the prefixes are **never reused** — the numbers they held stay
+> burned so no future dataset can be mistaken for a JTAG capture.
 
 ## Entries
 
@@ -52,17 +55,6 @@ counters.
 | SIM_0006 | data | data/SIM_0006.BIN | 2026-12-12 | synthetic/simulated dataset |  |
 | SIM_0007 | data | data/SIM_0007.BIN | 2026-12-12 | synthetic/simulated dataset |  |
 | SIM_0008 | data | data/SIM_0008.BIN | 2026-12-12 | synthetic/simulated dataset |  |
-| SVC_0000 | data | data/SVC_0000.csv | 2026-12-12 | SystemView CSV export |  |
-| SVC_0001 | data | data/SVC_0001.csv | 2026-12-12 | SystemView CSV export |  |
-| SVC_0002 | data | data/SVC_0002.csv | 2026-12-12 | SystemView CSV export |  |
-| SVD_0000 | data | data/SVD_0000.SVDat | 2026-12-12 | SystemView binary capture |  |
-| SVD_0001 | data | data/SVD_0001.SVDat | 2026-12-12 | SystemView binary capture |  |
-| SVD_0002 | data | data/SVD_0002.SVDat | 2026-12-12 | SystemView binary capture |  |
-| SVD_0003 | data | data/SVD_0003.SVDat | 2026-12-12 | SystemView binary capture |  |
-| SVD_0004 | data | data/SVD_0004.SVDat | 2026-12-12 | SystemView binary capture |  |
-| SVD_0005 | data | data/SVD_0005.SVDat | 2026-12-12 | SystemView binary capture |  |
-| SVD_0006 | data | data/SVD_0006.SVDat | 2026-12-12 | SystemView binary capture |  |
-| SVD_0007 | data | data/SVD_0007.SVDat | 2026-12-12 | SystemView binary capture |  |
 | TRC_0007 | data | data/TRC_0007.BIN | 2026-12-12 | PSRAM trace capture |  |
 | TRC_0008 | data | data/TRC_0008.BIN | 2026-12-12 | PSRAM trace capture |  |
 | TRC_0010 | data | data/TRC_0010.BIN | 2026-12-12 | PSRAM trace capture |  |
@@ -94,11 +86,6 @@ counters.
 | 0000-LOG.txt | artifacts\legacy\log\0000-LOG.txt |
 | 0001-LOG.txt | artifacts\legacy\log\0001-LOG.txt |
 | 0002-LOG.txt | artifacts\legacy\log\0002-LOG.txt |
-| sysview_analysis_plot.png | artifacts\legacy\sysview\sysview_analysis_plot.png |
-| sysview_analysis_report.md | artifacts\legacy\sysview\sysview_analysis_report.md |
-| sysview_dual_core_plot.png | artifacts\legacy\sysview\sysview_dual_core_plot.png |
-| sysview_dual_core_report.md | artifacts\legacy\sysview\sysview_dual_core_report.md |
-| task_timing_histograms.png | artifacts\legacy\sysview\task_timing_histograms.png |
 | trace_sd_report.md | artifacts\legacy\testdata\out_badsize\trace_sd_report.md |
 | trace_sd_period_hist.png | artifacts\legacy\testdata\out_clean\trace_sd_period_hist.png |
 | trace_sd_report.md | artifacts\legacy\testdata\out_clean\trace_sd_report.md |

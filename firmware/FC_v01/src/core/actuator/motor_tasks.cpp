@@ -3,7 +3,7 @@
 #include "config.h"
 #include "middleware/ipc.h"
 #include "middleware/critical_section.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "drivers/motor/motor_driver.h"
 
 // =============================================================================
@@ -25,7 +25,7 @@ void motor_task(void* arg){
 
     if(motor == nullptr) continue;
 
-    SYSVIEW_START(task_id); //=========================================================================
+    TRACE_START(task_id); //=========================================================================
 
     // 1. FAST-PATH EMERGENCY NOTIFICATION: First check (received) + Second check (signal verification)
     uint32_t notify_bits = 0;
@@ -34,7 +34,7 @@ void motor_task(void* arg){
         motor->disarm_all();
         MotorCommand dummy;
         while(xQueueReceive(motor_cmd_queue, &dummy, 0) == pdTRUE);
-        SYSVIEW_END(task_id);
+        TRACE_END(task_id);
         continue;
       }
     }
@@ -50,7 +50,7 @@ void motor_task(void* arg){
 
     // 3. ACTUATION SAFETY GATING: If actuator is disarmed, bypass motor control completely
     if(!motor->is_armed()){
-      SYSVIEW_END(task_id);
+      TRACE_END(task_id);
       continue;
     }
 
@@ -67,7 +67,7 @@ void motor_task(void* arg){
      *    If the drone is disarmed or collective thrust is at ground idle (< 1%):
      *    if(!local_indi.is_armed || local_indi.thrust_cmd <= 0.01f){
      *      motor->disarm_all();
-     *      SYSVIEW_END(task_id);
+     *      TRACE_END(task_id);
      *      continue;
      *    }
      *
@@ -92,7 +92,7 @@ void motor_task(void* arg){
      *    motor->set_all_normalized(m);
      */
 
-    SYSVIEW_END(task_id); //=========================================================================
+    TRACE_END(task_id); //=========================================================================
   }
 }
 

@@ -9,7 +9,7 @@ Global guidelines for the **00-drone-research-2026** workspace. Sub-modules (`fi
 - Architectural decisions & notes: `firmware/FC_v01/documents/notes/`.
 
 ## 2. Sensor Processing & Analysis Scripts (`/analyzers`)
-- Reusable parsers live in `analyzers/lib/` (single blackbox parser, trace parser, SystemView CSV, ellipsoid fit); reusable CLIs in `analyzers/tools/`.
+- Reusable parsers live in `analyzers/lib/` (single blackbox parser, PSRAM trace parser, ellipsoid fit); reusable CLIs in `analyzers/tools/`.
 - Single-use probes and outputs are numbered `NNNN` from 0000 in `analyzers/probes/` and `analyzers/artifacts/`; measurement data is `PREFIX_NNNN` in `analyzers/data/`. Every new item is recorded in `analyzers/INDEX.md`.
 
 ## 3. Security

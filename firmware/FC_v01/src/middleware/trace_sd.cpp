@@ -26,12 +26,14 @@ constexpr size_t TRACE_SD_RING_BYTES_FALLBACK = (2u << 20); // Retry size when t
 
 // Per-task start snapshot, written by trace_sd_start and consumed by trace_sd_end.
 struct TraceStartEntry {
-  uint32_t start_us;   // esp_timer_get_time() low 32 bits at SYSVIEW_START
-  uint8_t  start_core; // xPortGetCoreID() at SYSVIEW_START
+  uint32_t start_us;   // esp_timer_get_time() low 32 bits at TRACE_START
+  uint8_t  start_core; // xPortGetCoreID() at TRACE_START
   bool     valid;      // false = no unmatched start pending
 };
 
-// Task name table: one row per TaskIDs entry (same order as sysview_tracing.cpp).
+// Task name table: one row per TaskIDs entry. The static_assert below turns
+// "added a task but forgot to name its trace channel" into a compile error
+// instead of a silently unnamed trace channel on the card.
 static const char* const k_trace_task_names[TRACE_SD_TASK_COUNT] = {
   TASK_ACCEL_GYRO_DAQ_NAME,
   TASK_ACCEL_GYRO_PREPROCESS_NAME,

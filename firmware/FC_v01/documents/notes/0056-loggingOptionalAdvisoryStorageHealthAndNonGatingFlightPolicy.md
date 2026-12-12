@@ -78,3 +78,4 @@ The owner ruled for **(2)**, with the reasoning stated in one sentence: *without
 - [[0013-sdCardSpiStorageAndFlightLoggingArchitecture]]: SD HAL and rate structure the health check inspects.
 - [[0027-preflightSensorDataStreamCheckFsmArchitecture]]: gate 1 shape, used as the model for reporting a verdict without gating.
 - [[0031-sixGatePreflightTerminalDevelopmentAndTaskEncapsulationArchitecture]]: the original gate pipeline this decision explicitly does not extend.
+- [[0057-systemViewJtagShortSnapshotCeilingAndPsramSdEscalation]]: SD logging being advisory is what makes the proposed PSRAM→SD *trace* path a separate, optional high-rate channel — it must not be folded into the flight blackbox or inherit its 512 B / 10 ms cadence.

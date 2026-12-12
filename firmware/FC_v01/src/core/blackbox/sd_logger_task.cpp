@@ -3,7 +3,7 @@
 #include <cstring>
 #include "config.h"
 #include "middleware/ipc.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "drivers/storage/sd_card_driver.h"
 
 volatile bool sd_stop_logging_requested = false;
@@ -312,7 +312,7 @@ void sd_logger_task(void* arg){
       for(;;) xTaskNotifyWait(0, 0, nullptr, portMAX_DELAY);
     }
 
-    SYSVIEW_START(task_id);
+    TRACE_START(task_id);
 
     if constexpr((ACTIVE_SD_LOG_PACKETS_MASK & LOG_MASK_IMU_RAW) != 0){
       log_dual_stream<PktImuRaw>(raw_accel_gyro_timestamp, gyro_raw, accel_raw, trk_imu_raw,
@@ -451,7 +451,7 @@ void sd_logger_task(void* arg){
         }
         // Logging ended: latch DEGRADED so the snapshot cannot report HEALTHY.
         storage_mark_degraded("[STORAGE] SD log size limit reached - logging stopped, flight permitted.");
-        SYSVIEW_END(task_id);
+        TRACE_END(task_id);
         sd_request_halt();
         // Park: Layer 5 owns our lifecycle and will suspend us. We never suspend
         // or delete ourselves (0042).
@@ -464,6 +464,6 @@ void sd_logger_task(void* arg){
       }
     }
 
-    SYSVIEW_END(task_id);
+    TRACE_END(task_id);
   }
 }

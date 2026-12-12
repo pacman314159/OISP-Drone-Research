@@ -6,11 +6,11 @@
 // =============================================================================
 // LAYER 3 MIDDLEWARE — PSRAM TRACE RING (PRODUCER) & SD DRAIN CONTRACT
 // =============================================================================
-// On-board replacement for the JTAG/SystemView transport (C10: the two paths are
-// compile-time mutually exclusive, see middleware/sysview_tracing.h).
+// On-board timing transport (C10). It is the ONLY one: the SEGGER SystemView /
+// JTAG path was retired (see middleware/trace_hooks.h).
 //
 //   Producer path (any task, any core):
-//     trace_sd_start(id) -> trace_sd_end(id)   [via SYSVIEW_START/SYSVIEW_END]
+//     trace_sd_start(id) -> trace_sd_end(id)   [via TRACE_START/TRACE_END]
 //   Consumer path (SD pump task only):
 //     trace_sd_level() -> trace_sd_read()      -> SD card
 //
@@ -97,10 +97,10 @@ bool trace_sd_begin(void);
 void trace_sd_stop(uint32_t reason);
 
 // ---- Producer path (cheap, lock-light) --------------------------------------
-// SYSVIEW_START target: latch start_us + start_core for this task id.
+// TRACE_START target: latch start_us + start_core for this task id.
 void trace_sd_start(uint16_t task_id);
 
-// SYSVIEW_END target: emit exactly one TraceRec for the matching start.
+// TRACE_END target: emit exactly one TraceRec for the matching start.
 void trace_sd_end(uint16_t task_id);
 
 // Raw append of one record. Returns false without blocking when the ring is

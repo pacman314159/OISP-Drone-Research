@@ -2,7 +2,7 @@
 #include "ble_ota_tasks.h"
 #include "config.h"
 #include "middleware/ipc.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "drivers/telemetry/ble_driver.h"
 #include "drivers/telemetry/ble_ota_packet.h"
 #include "drivers/led/ws2812.h"
@@ -18,9 +18,9 @@ void ble_ota_task(void* arg){
   const uint32_t fw_size = ota_start_payload.fw_size_bytes; // bytes
 
   // [C7] Partition selection, capacity check and esp_ota_begin live behind HAL_OTA.
-  SYSVIEW_START(task_id);
+  TRACE_START(task_id);
   OtaStatus begin_status = ota.begin(fw_size);
-  SYSVIEW_END(task_id);
+  TRACE_END(task_id);
 
   if(begin_status != OtaStatus::OK){
     uint8_t err_resp = (begin_status == OtaStatus::FIRMWARE_TOO_LARGE)
@@ -47,7 +47,7 @@ void ble_ota_task(void* arg){
   bool iter_open = false;
   auto close_iteration = [&iter_open](){
     if(iter_open){
-      SYSVIEW_END(TASK_BLE_OTA_ID);
+      TRACE_END(TASK_BLE_OTA_ID);
       iter_open = false;
     }
   };
@@ -69,7 +69,7 @@ void ble_ota_task(void* arg){
       break;
     }
 
-    SYSVIEW_START(task_id);
+    TRACE_START(task_id);
     iter_open = true;
 
     if(chunk.length == OTA_CHUNK_ABORT_MARKER){

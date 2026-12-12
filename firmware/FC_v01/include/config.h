@@ -517,17 +517,16 @@ constexpr uint32_t USER_BTN_HOLD_DURATION_MS        = 3000;
 // =============================================================================
 // SD TRACE PROFILER (PSRAM BURST -> SD DRAIN)
 // =============================================================================
-// On-board replacement for the JTAG/SystemView transport: SYSVIEW_START/END push
-// one 12-byte record per completed task iteration into a PSRAM ring, and a
-// low-priority pump task (core/blackbox) drains the ring to the SD card.
-// The two transports are compile-time mutually exclusive (C10); the #error guard
-// lives in middleware/sysview_tracing.h — never set both flags to 1.
-// The two selector flags MUST stay #define: they are consumed by the preprocessor
-// (#if / #error in middleware/sysview_tracing.h, #if guards in app.cpp and
+// On-board timing transport: TRACE_START/END push one 12-byte record per
+// completed task iteration into a PSRAM ring, and a low-priority pump task
+// (core/blackbox) drains the ring to the SD card. This is the only transport —
+// the SEGGER SystemView / JTAG path was retired (2026-12-12) because TRAX could
+// not carry the 19-task load (note 0057).
+// ENABLE_SD_TRACE MUST stay a #define: it is consumed by the preprocessor
+// (#if in middleware/trace_hooks.h, #if guards in app.cpp and
 // core/blackbox/trace_sd_task.cpp), which cannot see constexpr values.
 // Everything else below follows the file's constexpr convention.
-#define ENABLE_SD_TRACE             0   // New PSRAM -> SD trace path (OFF for this bench: blackbox mode logs EKF attitude/altitude)
-#define ENABLE_SYSVIEW_TRACING      0   // Old JTAG/SystemView path (must be 0 when ENABLE_SD_TRACE=1)
+#define ENABLE_SD_TRACE             0   // PSRAM -> SD trace path (OFF for this bench: blackbox mode logs EKF attitude/altitude)
 
 constexpr size_t   TRACE_SD_RING_BYTES           = (4u << 20); // 4 MB PSRAM ring, runtime fallback 2 MB
 constexpr size_t   TRACE_SD_DUMP_TRIGGER_BYTES   = 8192;       // Pump dumps while level >= this

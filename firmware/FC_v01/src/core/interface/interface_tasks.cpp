@@ -1,7 +1,7 @@
 #include "core/interface/interface_tasks.h"
 #include "drivers/led/ws2812.h"
 #include "middleware/ipc.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "config.h"
 #include <cmath>
 
@@ -32,7 +32,7 @@ void status_led_task(void* arg){
 
     // Marker opens AFTER the blocking wait: this task is event-driven, so the
     // idle/blocked time must not be counted as execution (note 0007 rule 1).
-    SYSVIEW_START(TASK_STATUS_LED_ID);
+    TRACE_START(TASK_STATUS_LED_ID);
 
     Color c = get_palette_color(current_cmd.color);
 
@@ -108,6 +108,6 @@ void status_led_task(void* arg){
         break;
     }
 
-    SYSVIEW_END(TASK_STATUS_LED_ID);
+    TRACE_END(TASK_STATUS_LED_ID);
   }
 }

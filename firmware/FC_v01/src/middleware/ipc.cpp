@@ -2,7 +2,6 @@
 #include <freertos/timers.h>
 #include "middleware/ipc.h"
 #include "middleware/critical_section.h"
-#include "middleware/sysview_tracing.h"
 #include "drivers/telemetry/ble_driver.h"
 #include "drivers/telemetry/ble_ota_packet.h"
 
@@ -135,8 +134,6 @@ void IRAM_ATTR user_btn_isr(){
 }
 
 bool init_ipc(){
-  sysview_init_markers();
-
   if(i2c0_mutex == nullptr)
     i2c0_mutex = xSemaphoreCreateMutex();
 

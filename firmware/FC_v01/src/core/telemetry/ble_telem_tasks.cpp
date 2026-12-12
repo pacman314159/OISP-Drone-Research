@@ -3,7 +3,7 @@
 #include "config.h"
 #include "middleware/ipc.h"
 #include "middleware/critical_section.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "drivers/telemetry/ble_driver.h"
 #include "drivers/telemetry/ble_packet.h"
 
@@ -113,7 +113,7 @@ void ble_telem_task(void* arg){
 
     if(!is_ble_connected()) continue;
 
-    SYSVIEW_START(task_id);
+    TRACE_START(task_id);
 
     // Process active telemetry streams with subscription backpressure
     if constexpr((ACTIVE_BLE_TELEM_MASK & BLE_TELEM_MASK_GYRO_RAW) != 0)
@@ -152,6 +152,6 @@ void ble_telem_task(void* arg){
     if constexpr((ACTIVE_BLE_TELEM_MASK & BLE_TELEM_MASK_ALT) != 0)
       s_ch_alt.process(alt_state, alt_timestamp, now, timeout_ticks);
 
-    SYSVIEW_END(task_id);
+    TRACE_END(task_id);
   }
 }

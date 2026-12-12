@@ -10,6 +10,7 @@ references:
   - "[[0041-seggerSystemViewExclusionForSetupAndCalibrationTasks]]"
   - "[[0052-ina226RemovalMatekPdbAndFiveGatePreflightPipeline]]"
   - "[[0056-loggingOptionalAdvisoryStorageHealthAndNonGatingFlightPolicy]]"
+  - "[[0058-systemViewTeardownPsramSdSoleTimingTransport]]"
 ---
 
 # Zettel 0057: SystemView JTAG Capture Is a Short-Snapshot Tool; Full-System Statistics Require PSRAM/SD
@@ -18,8 +19,9 @@ references:
 - **ID**: `0057`
 - **Author**: Drone Research Team / OpenCode
 - **Date**: 2026-11-22 — **Time**: 00:25:00 +07:00
-- **Status**: Approved bench procedure (2026-11-22). The PSRAM/SD escalation in §3.5 was proposed at that date; it is now **implemented and used on the bench** (see §5).
+- **Status**: The PSRAM/SD escalation in §3.5 was proposed at that date and is **implemented and used on the bench** (see §5). The JTAG/SystemView *procedure* recorded below (§3.2-§3.3) is **historical since 2026-12-12**: the transport was deleted outright and the SD tracer is now the sole timing transport — see `[[0058-systemViewTeardownPsramSdSoleTimingTransport]]`. The measurements (§3.4, §3.5) remain the evidence that motivated that deletion.
 - **Amends**: `[[0007-systemViewTracingAndRTOSTimingAnalysisConventions]]` — amends its hardware assumption (custom PCB native USB) and its "12 KB sweet spot" as a *general* recipe.
+- **Superseded (capture tier) by**: `[[0058-systemViewTeardownPsramSdSoleTimingTransport]]` — the JTAG ceiling concluded here is the reason SystemView was removed rather than kept behind a flag.
 - **Scope**: bench profiling of `FC_v01` with SEGGER SystemView over the ESP32-S3 built-in USB-JTAG. Covers hardware wiring, firmware prerequisites, the capture procedure, and the measured bandwidth ceiling. No flight-code change.
 
 ---
@@ -44,19 +46,27 @@ references:
 - On `libusb_open() failed` / `IN buffer overflow` / `IR capture error`: replug the native USB cable; power-cycle if it is still wedged. `pnputil /restart-device` needs admin.
 
 ### 3.2 Firmware Contract
+
+> [!NOTE] Historical (retired 2026-12-12)
+> Every `APPTRACE_*` / `SYSVIEW_*` `sdkconfig` option in this subsection no longer exists in the tree: the transport was deleted by `[[0058-systemViewTeardownPsramSdSoleTimingTransport]]`, and `sdkconfig` now pins `CONFIG_APPTRACE_DEST_NONE=y` / `CONFIG_APPTRACE_SV_ENABLE=n` / `CONFIG_SYSVIEW_ENABLE=n` so IDF defaults cannot re-enable it. Only the first bullet below still applies.
+
 - `include/config.h`: `DISABLE_I2C1_FOR_JTAG 1`, so GPIO19/20 stay free for USB-JTAG (see §2, `[[0052-ina226RemovalMatekPdbAndFiveGatePreflightPipeline]]`).
-- `sdkconfig`: `CONFIG_APPTRACE_DEST_JTAG=y`, `CONFIG_APPTRACE_SV_ENABLE=y`, `CONFIG_SYSVIEW_ENABLE=y`, `CONFIG_FREERTOS_USE_TRACE_FACILITY=y`, `CONFIG_APPTRACE_SV_MAX_TASKS=32`, `CONFIG_SYSVIEW_BUF_WAIT_TMO=0`, `CONFIG_APPTRACE_SV_BUF_WAIT_TMO=0`, `CONFIG_APPTRACE_PENDING_DATA_SIZE_MAX=65536`; ISR and timer events **off**.
-- For full-system captures `CONFIG_APPTRACE_SV_EVT_TASK_START_READY_ENABLE` and `CONFIG_APPTRACE_SV_EVT_TASK_STOP_READY_ENABLE` must both be `n` — they reduce the highest-volume event class; current `sdkconfig.defaults` already carries `n`.
-- The generated **`sdkconfig.fc-v01` and `sdkconfig.fc-v01-ota` persist and override `sdkconfig.defaults`** — change both, or delete them to regenerate.
-- `sysview_init_markers()` registers IDs 1..19; every `TaskIDs` entry has a pair (`0007` §9).
+- *(historical)* `sdkconfig`: `CONFIG_APPTRACE_DEST_JTAG=y`, `CONFIG_APPTRACE_SV_ENABLE=y`, `CONFIG_SYSVIEW_ENABLE=y`, `CONFIG_FREERTOS_USE_TRACE_FACILITY=y`, `CONFIG_APPTRACE_SV_MAX_TASKS=32`, `CONFIG_SYSVIEW_BUF_WAIT_TMO=0`, `CONFIG_APPTRACE_SV_BUF_WAIT_TMO=0`, `CONFIG_APPTRACE_PENDING_DATA_SIZE_MAX=65536`; ISR and timer events **off**.
+- *(historical)* For full-system captures `CONFIG_APPTRACE_SV_EVT_TASK_START_READY_ENABLE` and `CONFIG_APPTRACE_SV_EVT_TASK_STOP_READY_ENABLE` must both be `n` — they reduce the highest-volume event class; `sdkconfig.defaults` carried `n`.
+- *(historical)* The generated **`sdkconfig.fc-v01` and `sdkconfig.fc-v01-ota` persist and override `sdkconfig.defaults`** — change both, or delete them to regenerate.
+- *(historical)* `sysview_init_markers()` registered IDs 1..19; every `TaskIDs` entry had a pair (`0007` §9). Registration is now compile-time: `k_trace_task_names[]` + its `static_assert` in `middleware/trace_sd.cpp`, with `TRACE_START/TRACE_END` (`trace_hooks.h`) as the call-site API.
 
 ### 3.3 Capture Procedure
+
+> [!NOTE] Historical (retired 2026-12-12)
+> This procedure and `analyzers/tools/sysview_report.py` are deleted. The live capture path is `trace_sd_arm()`/`trace_sd_begin()` → PSRAM ring → `core/blackbox/trace_sd_task.cpp` → SD, parsed by `analyzers/lib/trace_sd.py`; see `[[0058-systemViewTeardownPsramSdSoleTimingTransport]]` and §5. Keep the rules below only as a record of what the JTAG tier cost.
+
 - Build/flash over UART: `pio run -e fc-v01 -j 4 -v -t upload`.
 - Let the FSM reach steady state (`PREFLIGHT`/`READY`; `DEVELOPMENT` also runs tasks, but SD logging is halted).
 - From the capture directory: `openocd -f board/esp32s3-builtin.cfg -c "adapter speed 20000"`. 20 MHz is applied **before** the scan; 40 MHz produced IN buffer overflow and IR capture errors.
 - Telnet `localhost 4444`, then: `esp sysview start file://core0.SVDat file://core1.SVDat 1 12000 -1` (only for a small task set), then `esp sysview stop`, and wait for `Tracing is STOPPED`.
 - Export each `.SVDat` in SEGGER SystemView: **File → Export Data (Ctrl+E) → CSV**.
-- Analyze: `python analyzers\tools\sysview_report.py --core0 <c0.csv> --core1 <c1.csv> --output-dir <dir>`.
+- *(deleted)* Analyze: `python analyzers\tools\sysview_report.py --core0 <c0.csv> --core1 <c1.csv> --output-dir <dir>`.
 - **Rules**: argument 3 poll period is `1`, never `-1`. Do not attach GDB or issue `reset halt` — `esp sysview start` performs the halt/resume. In the tested OpenOCD build the 4th argument did **not** cap the host write: a 4 KB request produced 129 KB before the crash. Stop manually and expect a corrupt tail.
 
 ### 3.4 Measured Valid Window (2026-11-22, core 0 only)
@@ -80,13 +90,14 @@ references:
 - `[[0041-seggerSystemViewExclusionForSetupAndCalibrationTasks]]`: its calibration-marker exclusion is superseded in practice by `0007` §9 (one pair per task ID); calibration workers are dormant outside `CALIB`, so they do not affect this capture.
 - `[[0052-ina226RemovalMatekPdbAndFiveGatePreflightPipeline]]`: the INA226 removal left I2C1 on GPIO19/20 — the reason `DISABLE_I2C1_FOR_JTAG` must stay `1`.
 - `[[0056-loggingOptionalAdvisoryStorageHealthAndNonGatingFlightPolicy]]`: SD logging is advisory; the SD trace stream is a separate high-rate path, not the flight blackbox.
-- **Code**: `include/config.h` (`DISABLE_I2C1_FOR_JTAG`), `sdkconfig.defaults` (+ generated `sdkconfig.fc-v01`, `sdkconfig.fc-v01-ota`), `src/middleware/sysview_tracing.cpp` (marker registry), `src/app/app.cpp` (spawn/steady state), `analyzers/tools/sysview_report.py` (marker map still limited to the original three tasks).
+- `[[0058-systemViewTeardownPsramSdSoleTimingTransport]]`: **supersedes this note's capture tier.** The ceiling measured in §3.5 is the reason the SEGGER/JTAG transport was deleted outright on 2026-12-12 and the PSRAM→SD tracer (§5) became the sole timing transport; the marker macros are now `TRACE_START`/`TRACE_END` and the JTAG capture procedure in §3.2-§3.3 is historical.
+- **Code** *(as of 2026-11-22; `sysview_tracing.cpp` and `sysview_report.py` are since deleted, see `0058`)*: `include/config.h` (`DISABLE_I2C1_FOR_JTAG`), `sdkconfig.defaults` (+ generated `sdkconfig.fc-v01`, `sdkconfig.fc-v01-ota`), `src/middleware/sysview_tracing.cpp` (marker registry), `src/app/app.cpp` (spawn/steady state), `analyzers/tools/sysview_report.py` (marker map still limited to the original three tasks). Live path now: `src/middleware/trace_hooks.h`, `src/middleware/trace_sd.{h,cpp}`, `src/core/blackbox/trace_sd_task.{h,cpp}`, `analyzers/lib/trace_sd.py`.
 
 ---
 
 ## 5. Implementation plan snapshot — PSRAM burst trace logger (2026-11-22)
 
-The original plan is preserved here after the `plans/` folder was retired. Paths are normalized to the 2026-12-12 `analyzers/` refactor. Status: **implemented on the bench**; TRC_0007–TRC_0012 were produced with it, and TRC_0008 (20 s, 47,216 records, 0 dropped) is the reference capture.
+The original plan is preserved here after the `plans/` folder was retired. Paths are normalized to the 2026-12-12 `analyzers/` refactor. Status: **implemented on the bench**; TRC_0007–TRC_0012 were produced with it, and TRC_0008 (20 s, 47,216 records, 0 dropped) is the reference capture. This is the design that survived the 2026-12-12 teardown as the **only** timing transport (`[[0058-systemViewTeardownPsramSdSoleTimingTransport]]`).
 
 ### 5.1 Goal
 
@@ -99,15 +110,15 @@ The original plan is preserved here after the `plans/` folder was retired. Paths
 
 ```c
 struct TraceRec {          // 12 bytes, __attribute__((packed))
-  uint32_t start_us;       // esp_timer_get_time() at SYSVIEW_START
-  uint32_t end_us;         // esp_timer_get_time() at SYSVIEW_END
+  uint32_t start_us;       // esp_timer_get_time() at TRACE_START
+  uint32_t end_us;         // esp_timer_get_time() at TRACE_END
   uint16_t task_id;        // 0..18
   uint8_t  start_core;     // xPortGetCoreID() at START
   uint8_t  end_core;       // xPortGetCoreID() at END
 };
 ```
 
-- `SYSVIEW_START` stores `start_us`/`start_core` in a 19-entry internal-RAM table; `SYSVIEW_END` writes one combined record.
+- `TRACE_START` stores `start_us`/`start_core` in a 19-entry internal-RAM table; `TRACE_END` writes one combined record.
 - Holding time = `end_us - start_us`; period = consecutive `start_us`; migration = `start_core != end_core`.
 - 2,550 records/s × 12 B = **30.6 KB/s**; 20 s = 612 KB, 100 s = 3.06 MB; a 4 MB ring holds ~130 s.
 - SD stalls happen after capture, never inside the flight loops.
@@ -117,7 +128,7 @@ Rejected: direct streaming to SD (fsync stalls), separate START/END records (pai
 ### 5.3 Milestones (as planned)
 
 - **M1 — ring, file, parser**: trace constants in `config.h`; `src/middleware/trace_sd.h/.cpp` (PSRAM ring, start table, 4→2 MB fallback, SPSC head/tail in internal RAM, drop-never-block); SD trace-container methods in `sd_card_driver`; `src/core/blackbox/trace_sd_task.cpp` (priority 1, 8 KB stack, core 0, 8 KB chunks, fsync at close); `app.cpp` spawns the pump instead of `sd_logger_task`; `analyzers/lib/trace_sd.py` parses/validates and emits `trace_sd_report.md`, `trace_sd_table.csv`, `trace_sd_period_hist.png`.
-- **M2 — markers and 20 s capture**: `SYSVIEW_START/END` route to `trace_sd_start/end`; bench 10 s then 20 s full set; A/B tracing-on vs off within 1 %.
+- **M2 — markers and 20 s capture**: `TRACE_START/END` (then spelled `SYSVIEW_START/END`; renamed by `0058`) route to `trace_sd_start/end`; bench 10 s then 20 s full set; A/B tracing-on vs off within 1 %.
 - **M3 — long run**: 100 s capture within the 4 MB ring; 100 Hz tasks reach ≈10⁴ loops.
 - **M4 — optional context switches**: separate `PROFILE_SD_SWITCHES` flag; deferred.
 - **M5 — document and freeze**: measured rates/drop counts recorded; flight env unchanged and trace env never flashed for flight.

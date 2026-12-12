@@ -2,7 +2,7 @@
 #include "core/telemetry/rc_receiver_task.h"
 #include "config.h"
 #include "middleware/ipc.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 #include "drivers/rc_rx/fs_ia6b.h"
 #include "middleware/flight_events.h"   // C5: EVT_* contract from Layer 3; Layer 4 no longer imports Layer 5
 
@@ -25,7 +25,7 @@ void rc_receiver_task(void* arg){
       last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(task_id);
+    TRACE_START(task_id);
 
     // Bounded timeout (5 ms << 20 ms task period) prevents scheduler overruns when RC is disconnected
     bool ok = rx->update(channels, 5);
@@ -52,6 +52,6 @@ void rc_receiver_task(void* arg){
       }
     }
 
-    SYSVIEW_END(task_id);
+    TRACE_END(task_id);
   }
 }

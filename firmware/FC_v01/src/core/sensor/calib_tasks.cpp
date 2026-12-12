@@ -4,7 +4,7 @@
 #include "core/math/ellipsoid_fit.h"
 #include "config.h"
 #include "middleware/ipc.h"
-#include "middleware/sysview_tracing.h"
+#include "middleware/trace_hooks.h"
 
 // =============================================================================
 // SINGULAR CALIBRATION TASKS
@@ -52,7 +52,7 @@ void task_calib_gyro(void* arg){
     if((now - last_wake_time) > (period_ticks * 2)) last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(TASK_CALIB_GYRO_ID); //=========================================================================
+    TRACE_START(TASK_CALIB_GYRO_ID); //=========================================================================
 
     if(!gyro_raw.empty()){
       sum_gyro += gyro_raw.front();
@@ -73,7 +73,7 @@ void task_calib_gyro(void* arg){
 
     if(sample_count >= target_samples) completed = true;
 
-    SYSVIEW_END(TASK_CALIB_GYRO_ID); //=========================================================================
+    TRACE_END(TASK_CALIB_GYRO_ID); //=========================================================================
   }
 
   // Calculate average zero-rate bias offset and commit to Flash NVS
@@ -140,7 +140,7 @@ void task_calib_baro(void* arg){
     if((now - last_wake_time) > (period_ticks * 2)) last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(TASK_CALIB_BARO_ID); //=========================================================================
+    TRACE_START(TASK_CALIB_BARO_ID); //=========================================================================
 
     if(!pressure.empty()){
       uint32_t current_ts = pressure_timestamp.front();
@@ -168,7 +168,7 @@ void task_calib_baro(void* arg){
 
     if(sample_count >= target_samples) completed = true;
 
-    SYSVIEW_END(TASK_CALIB_BARO_ID); //=========================================================================
+    TRACE_END(TASK_CALIB_BARO_ID); //=========================================================================
   }
 
   // Calculate ground reference P0 and commit to Flash NVS
@@ -251,7 +251,7 @@ void task_calib_accel(void* arg){
     if((now - last_wake_time) > (period_ticks * 2)) last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(TASK_CALIB_ACCEL_ID); //=========================================================================
+    TRACE_START(TASK_CALIB_ACCEL_ID); //=========================================================================
 
     loop_counter++;
 
@@ -380,7 +380,7 @@ void task_calib_accel(void* arg){
       xQueueSend(calib_report_queue, &msg, 0);
     }
 
-    SYSVIEW_END(TASK_CALIB_ACCEL_ID); //=========================================================================
+    TRACE_END(TASK_CALIB_ACCEL_ID); //=========================================================================
   }
 
   // Phase 2: Iterative 6-Parameter Axis-Aligned Ellipsoid Fit (SIMD Adam)
@@ -409,7 +409,7 @@ void task_calib_accel(void* arg){
     if((now - last_wake_time) > (period_ticks * 2)) last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(TASK_CALIB_ACCEL_ID); //=========================================================================
+    TRACE_START(TASK_CALIB_ACCEL_ID); //=========================================================================
 
     // Compute time-sliced Adam optimization epochs
     opt_done = ellipsoid_fit_6param_step(fit_state, accel_cloud, CALIB_ACCEL_SAMPLE_COUNT,
@@ -427,7 +427,7 @@ void task_calib_accel(void* arg){
       xQueueSend(calib_report_queue, &solver_msg, 0);
     }
 
-    SYSVIEW_END(TASK_CALIB_ACCEL_ID); //=========================================================================
+    TRACE_END(TASK_CALIB_ACCEL_ID); //=========================================================================
   }
 
   // Phase 3: Extract parameters, package 6-DOF model, and save to Flash NVS
@@ -514,7 +514,7 @@ void task_calib_mag(void* arg){
     if((now - last_wake_time) > (period_ticks * 2)) last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(TASK_CALIB_MAG_ID); //=========================================================================
+    TRACE_START(TASK_CALIB_MAG_ID); //=========================================================================
 
     loop_counter++;
 
@@ -562,7 +562,7 @@ void task_calib_mag(void* arg){
       }
     }
 
-    SYSVIEW_END(TASK_CALIB_MAG_ID); //=========================================================================
+    TRACE_END(TASK_CALIB_MAG_ID); //=========================================================================
   }
 
   // Phase 2: Iterative 3D Rotated Ellipsoid Fit Numerical Optimization (SIMD Adam)
@@ -590,7 +590,7 @@ void task_calib_mag(void* arg){
     if((now - last_wake_time) > (period_ticks * 2)) last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
 
-    SYSVIEW_START(TASK_CALIB_MAG_ID); //=========================================================================
+    TRACE_START(TASK_CALIB_MAG_ID); //=========================================================================
 
     // Compute time-sliced Adam optimization epochs
     opt_done = ellipsoid_fit_9param_step(fit_state, mag_cloud, cloud_count,
@@ -608,7 +608,7 @@ void task_calib_mag(void* arg){
       xQueueSend(calib_report_queue, &solver_msg, 0);
     }
 
-    SYSVIEW_END(TASK_CALIB_MAG_ID); //=========================================================================
+    TRACE_END(TASK_CALIB_MAG_ID); //=========================================================================
   }
 
   // Phase 3: Extract parameters, package unit sphere matrix, and save to Flash NVS
