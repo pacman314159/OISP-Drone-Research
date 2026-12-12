@@ -200,7 +200,7 @@ struct PowerMeasurement {
 | `src/core/blackbox/sd_logger_task.cpp` | Layer 4 | Added 4-byte aligned `PktPower` logging for `LOG_MASK_POWER`. |
 | `src/app/app.cpp` | Layer 5 | Instantiated I2C1 bus and INA226 driver; spawned `power_daq_task`. |
 | `src/app/fsm.h/.cpp` | Layer 5 | Added battery preflight checks, cell count auto-detection, low-voltage visual latch, 6-stream health. |
-| `analyzers/universal_flight_analyzer.py` | Tooling | Added `PKT_TYPE_POWER` parser, plotting routines (HIST, TIME), and electrical metrics summary. |
+| `analyzers/tools/flight_analyzer.py` | Tooling | Added `PKT_TYPE_POWER` parser, plotting routines (HIST, TIME), and electrical metrics summary. |
 
 ---
 

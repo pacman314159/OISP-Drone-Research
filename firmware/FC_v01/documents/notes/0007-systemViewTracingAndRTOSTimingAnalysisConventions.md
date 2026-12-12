@@ -200,11 +200,11 @@ The SystemView JTAG measurements align closely with the onboard FreeRTOS hardwar
 
 ## 7. Python Profiling & Visualization Suite (`/analyzers`)
 
-- `analyzers/sysview_core0_analyzer.py`:
+- `analyzers/tools/sysview_report.py`:
   - Parses exported SystemView CSV traces for Core 0 (`core0.csv`).
   - Correlates markers to calculate full-loop periods, WCET, jitter ($\sigma$), and CPU Core 0 load.
   - Automatically exports structured markdown reports (`sysview_analysis_report.md`) and diagnostic plots (`sysview_analysis_plot.png`).
-- `analyzers/sysview_dual_core_analyzer.py`:
+- `analyzers/tools/sysview_report.py`:
   - Parses dual-core SystemView CSV traces simultaneously (`core0.csv` and `core1.csv`).
   - Implements `clean_trace_tail()` to automatically strip ring-buffer wrap-around corruption.
   - Correlates multi-core task executions, cross-core migrations, full-loop periods, frequency, jitter ($\sigma$), and dual-CPU core utilization (CPU 0, CPU 1, and aggregate dual-core load).
@@ -213,7 +213,7 @@ The SystemView JTAG measurements align closely with the onboard FreeRTOS hardwar
     - Dual-Core CPU Load & Timeline Visualization: `sysview_dual_core_plot.png`
     - 6-Panel Dual-Core Task Histograms: `task_timing_histograms.png` (Runtime distribution & Period distribution for `accel_gyro_daq_task`, `mag_daq_task`, and `ble_vec3_trans_task` across both cores).
   - Integrates steady-state verification against runtime Serial Monitor ground-truth timestamps.
-- `analyzers/plot_slice_view.py`:
+- `analyzers/probes/0000_slice_view.py`:
   - Generates high-resolution forensic timeline diagrams (`accel_gyro_interrupted_slice.png`) showing sub-slice segmentation, mutex contention, ISR preemption, and I2C hardware wait phases.
 
 ---
@@ -286,4 +286,9 @@ The original sections above mandate *how* a marker must be placed, but never req
 
 ### Rule 5: Coverage is per subsystem, not per flight path
 - Calibration workers, OTA and the LED renderer are traced even though they never run during a flight: the trace is also the tool used to prove *why* something did not run, and an invisible task makes an invisible bug.
+
+---
+
+## 10. Cross-References & Traceability
+- [[0057-systemViewJtagShortSnapshotCeilingAndPsramSdEscalation]]: keeps this note's capture rules (poll period `1`, `esp sysview start` owns the halt) but amends its hardware assumption — the capture runs on an ESP32-S3-DevKitC-1 native USB port because neither custom FC PCB exposes IO19/IO20 — and demotes the 12 KB sweet spot from a general recipe to a small-task-set recipe: with 19 marked task IDs the measured valid window is 11.29 ms, and full-system statistics need the PSRAM/SD path.
 

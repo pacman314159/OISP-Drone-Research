@@ -48,7 +48,7 @@ To maintain structural cleanliness before introducing new external sensors (`MTF
 3. **Full Multi-Layer Purging (`src/core/`, `src/middleware/`, `src/drivers/`, `include/config.h`)**:
    - Delete `check_power_initial_condition()`, `power_daq_task()`, `s_ch_power`, `PktPower`, `trk_power`, `power_data`, `power_timestamp`, `p_power_char`, `BlePowerPacket`, and `src/drivers/power/ina226.h/.cpp`.
    - Remove `TASK_POWER_DAQ_*` across all task enums, `ENABLE_EXTERNAL_POWER_MONITOR`, `INA226_*`, `SENSOR_STREAM_POWER_TIMEOUT_US`, `BATTERY_CELL_*_VOLTAGE_MV`, `BLE_POWER_SAMPLES_PER_PACKET`, `BLE_CHAR_POWER_UUID`, `BLE_TELEM_MASK_POWER`, `PKT_TYPE_POWER`, and `LOG_MASK_POWER` in `include/config.h`.
-4. **Protocol & Analyzer Backward Compatibility**: Preserve explicit bit positions and numeric IDs for downstream telemetry/logging enumerations (`PKT_TYPE_RC = 0x0A`, `PKT_TYPE_ALT = 0x0B`, `BLE_TELEM_MASK_RC_CHANNELS = (1 << 11)`, `BLE_TELEM_MASK_ALT = (1 << 12)`, `LOG_MASK_RC = (1 << 9)`, `LOG_MASK_ALT = (1 << 10)`) and leave `analyzers/universal_flight_analyzer.py` untouched so historical SD logs (`0000-LOG.txt`–`0002-LOG.txt`) remain parseable.
+4. **Protocol & Analyzer Backward Compatibility**: Preserve explicit bit positions and numeric IDs for downstream telemetry/logging enumerations (`PKT_TYPE_RC = 0x0A`, `PKT_TYPE_ALT = 0x0B`, `BLE_TELEM_MASK_RC_CHANNELS = (1 << 11)`, `BLE_TELEM_MASK_ALT = (1 << 12)`, `LOG_MASK_RC = (1 << 9)`, `LOG_MASK_ALT = (1 << 10)`) and leave `analyzers/tools/flight_analyzer.py` untouched so historical SD logs (`0000-LOG.txt`–`0002-LOG.txt`) remain parseable.
 
 ---
 
@@ -81,3 +81,4 @@ To maintain structural cleanliness before introducing new external sensors (`MTF
 - [[0027-preflightSensorDataStreamCheckFsmArchitecture]]: Gate 1 sensor stream verification without power stream dependency.
 - [[0028-ina226PowerModuleI2c1DaqAndBatteryMonitoringArchitecture]]: Superseded INA226 power monitoring design.
 - [[0031-sixGatePreflightTerminalDevelopmentAndTaskEncapsulationArchitecture]]: Original 6-gate pipeline reduced to 5 gates.
+- [[0057-systemViewJtagShortSnapshotCeilingAndPsramSdEscalation]]: removing INA226 left I2C1 free on GPIO19/20 — exactly the ESP32-S3 USB D-/D+ pins, so `DISABLE_I2C1_FOR_JTAG` must stay `1` or the USB-JTAG peripheral stops enumerating and no trace can be captured.

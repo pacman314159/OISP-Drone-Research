@@ -42,12 +42,13 @@
 │   ├── RF_module/                  # Standalone Ra-02 LoRa (433MHz) & NRF24L01+ test block
 │   ├── thrust_testbench/           # Standalone BLDC dynamic response & PWM thrust testbench
 │   └── sensor/                     # Raw sensor driver validation module
-├── analyzers/                      # Python Signal Processing & Mathematical Tools
-│   ├── baro_fft.py                 # RFFT power spectral density of barometer data
-│   ├── imu_fft.py                  # 6-axis IMU FFT noise spectral analysis
-│   ├── mag_fft.py                  # 3-axis Magnetometer FFT noise spectral analysis
-│   ├── baro_distribution.py        # Barometer OSS (0 vs 3) probability density plots
-│   └── imu_distribution.py         # Accelerometer/Gyroscope Gaussian noise fits
+├── analyzers/                      # Numbered analysis workspace (see analyzers/AGENTS.md)
+│   ├── lib/                        # Shared parsers (LOG, trace, SystemView CSV, ellipsoid fit)
+│   ├── tools/                      # Reusable CLIs and figure generators
+│   ├── probes/                     # Single-use probe scripts (NNNN_slug.py, from 0000)
+│   ├── data/                       # Measurement data (PREFIX_NNNN: LOG, TRC, SVD, SVC, BNC, ...)
+│   ├── artifacts/                  # Single-use outputs (NNNN_slug.ext) + legacy/
+│   └── INDEX.md                    # Global artifact/data ledger
 ├── FCDatMon/                       # Python DearPyGui Ground Telemetry App (Prototype)
 │   ├── core/                       # Async BLE/Serial readers, state & data managers
 │   └── main.py                     # Immediate-mode GPU rendering application
@@ -231,11 +232,12 @@ $$\mathbf{x} \leftarrow \mathbf{x} + \mathbf{K}_m (\mathbf{z}_m - \mathbf{h}_m),
 
 ## 7. Digital Signal Processing & Python Analyzer Suite
 
-### Barometer Spectral Analysis (`baro_fft.py`)
-Processes pressure telemetry data (`pressure_data_time_oss3.txt`) to evaluate atmospheric noise and oversampling effects:
-* Converts millisecond timestamps to seconds, dynamically calculating sample frequency $f_s = \frac{1}{\Delta t}$.
-* Detrends baseline DC offset ($P - \bar{P}$) and executes Real Fast Fourier Transform (`np.fft.rfft`).
-* Normalizes amplitude spectrum to Pascals ($\text{dB} = 20 \log_{10}(\text{Amp})$) to design discrete low-pass pressure filters.
+### Analyzer workspace (`analyzers/`)
+Reusable Python tooling governed by `analyzers/AGENTS.md`, with a numbered artifact ledger (`analyzers/INDEX.md`):
+* `lib/` — shared parsers for blackbox `LOG_*.BIN`, PSRAM `TRC_*.BIN`, SystemView CSV, and the ellipsoid fit.
+* `tools/` — reusable CLIs: `flight_analyzer.py`, `log_inventory.py`, `sysview_report.py`, and the Chapter 5/poster figure generators (`lib/trace_sd.py` keeps the trace CLI).
+* `probes/` + `artifacts/` — single-use analysis scripts and outputs, numbered `NNNN` from 0000 upward, never reused.
+* `data/` — measurement captures named `PREFIX_NNNN` (`LOG`, `TRC`, `SVD`, `SVC`, `BNC`, `CAL`, `SIM`, `IMP`, `REF`).
 
 ---
 

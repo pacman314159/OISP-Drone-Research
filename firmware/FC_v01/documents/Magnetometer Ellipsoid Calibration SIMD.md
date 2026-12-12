@@ -355,7 +355,7 @@ The symmetric gradient descent calibration algorithm was evaluated on middle fli
 ### 7.1 Optimization Convergence (Epoch vs. RMSE)
 The optimization converges smoothly under the Adam optimizer and halts automatically when the error delta satisfies the configured tolerance ($|\Delta\text{RMSE}| < 10^{-6}$):
 
-![Optimization Convergence Curve](../../../analyzers/img/0017-RMSE-Mag_calib_rmse.png)
+![Optimization Convergence Curve](../../../competition_documents/report_oisp/imgs/mag_calib_convergence.jpg)
 
 * **Monotonic Convergence**: Initial isotropic sphere estimation shows high residual error which decreases monotonically as $\mathbf{v}_0$ and symmetric $\mathbf{W}$ adapt.
 * **Early Stopping**: The optimizer detects plateauing error curvature and terminates early, preserving computation cycles.
@@ -363,7 +363,7 @@ The optimization converges smoothly under the Adam optimizer and halts automatic
 ### 7.2 Calibrated vs. Uncalibrated 3-Plane Projections
 The figure below compares the raw distorted flight data (gray) against the calibrated measurements (colored) across the XY, XZ, and YZ projection planes, overlaid with the ideal target reference sphere (red dashed circle):
 
-![Magnetometer Calibrated vs Uncalibrated Projections](../../../analyzers/img/0017-PROJ-Mag_calib_proj.png)
+![Magnetometer Calibrated vs Uncalibrated Projections](../../../competition_documents/report_oisp/imgs/mag_calib_projections.jpg)
 
 * **Magnetometer XY Plane**: The hard-iron center bias is shifted back to $(0,0)$ and the eccentric shape is rounded to the target radius.
 * **Magnetometer XZ Plane**: The raw tilt (previously rotated by roughly $25^\circ$) is unskewed, aligning the measurements with the circular target boundary.

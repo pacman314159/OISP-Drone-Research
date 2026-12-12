@@ -45,7 +45,7 @@ references:
 3. **Local Geomagnetic Dip Distortion**:
    Assuming a purely horizontal geomagnetic field ($\mathbf{b}_{\text{earth}} = [1, 0, 0]^T$) causes heading pitch/roll coupling errors. In Ho Chi Minh City ($10.75^\circ\,\text{N}, 106.67^\circ\,\text{E}$), the magnetic inclination is $+9.78^\circ$, yielding a non-zero vertical component $b_z \approx 0.16985$.
 4. **Empirical Noise Grounding**:
-   Speculative process and measurement noise covariance parameters ($Q, R_a, R_m$) risk filter sluggishness or divergence. Covariances must be anchored directly in empirical flight data distributions ([`analyzers/log/0001-LOG.txt`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/log/0001-LOG.txt)).
+   Speculative process and measurement noise covariance parameters ($Q, R_a, R_m$) risk filter sluggishness or divergence. Covariances must be anchored directly in empirical flight data distributions ([`analyzers/artifacts/legacy/log/0001-LOG.txt`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/artifacts/legacy/log/0001-LOG.txt)).
 
 ---
 
@@ -92,7 +92,7 @@ extern SemaphoreHandle_t                      ekf_state_mutex;
 ```
 
 ### Rule 4: Empirical Sensor Noise Calibration
-Sensor noise parameters in `include/config.h` are grounded in flight log session `LOG_0032` ([`analyzers/log/0001-LOG.txt`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/log/0001-LOG.txt)):
+Sensor noise parameters in `include/config.h` are grounded in flight log session `LOG_0032` ([`analyzers/artifacts/legacy/log/0001-LOG.txt`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/artifacts/legacy/log/0001-LOG.txt)):
 - Accel noise variances: $R_{ax} = 2.25 \times 10^{-6}$, $R_{ay} = 1.69 \times 10^{-6}$, $R_{az} = 4.84 \times 10^{-6}$.
 - Gyro rate variances: $\sigma_{gx}^2 = 1.641 \times 10^{-6}$, $\sigma_{gy}^2 = 2.921 \times 10^{-6}$, $\sigma_{gz}^2 = 0.563 \times 10^{-6}\text{ (rad/s)}^2$.
 - Mag noise variances: $R_{mx} = 6.76 \times 10^{-6}$, $R_{my} = 4.84 \times 10^{-6}$, $R_{mz} = 4.49 \times 10^{-5}$.

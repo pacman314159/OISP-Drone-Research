@@ -44,7 +44,7 @@ Legacy parsers reading unaligned byte lengths (e.g. 29 bytes instead of 32 bytes
 
 ## 3. Universal Flight Analyzer Architecture (`universal_flight_analyzer.py`)
 
-All previous post-flight analysis routines have been consolidated into a single, modular, and interactive tool: [`analyzers/universal_flight_analyzer.py`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/universal_flight_analyzer.py).
+All previous post-flight analysis routines have been consolidated into a single, modular, and interactive tool: [`analyzers/tools/flight_analyzer.py`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/tools/flight_analyzer.py).
 
 ```
                       +---------------------------------------+
@@ -118,7 +118,7 @@ All previous post-flight analysis routines have been consolidated into a single,
 
 ### F. Dual-Stream Terminal Logging (`YYYY-LOG.txt`)
 - All console outputs (file summaries, channel stats, frequency distributions, and peak detections) are captured via a dual-stream `TeeLogger`.
-- Persistently saved to `YYYY-LOG.txt` both in `analyzers/` and `analyzers/img/` matching the run ID.
+- Persistently saved to `YYYY-LOG.txt` both in `analyzers/artifacts/flight_log/` and `analyzers/artifacts/flight_img/` matching the run ID.
 
 ### G. Stateless Sequential Artifact Versioning
 - Image and log artifacts strictly enforce the naming convention:
@@ -129,7 +129,7 @@ All previous post-flight analysis routines have been consolidated into a single,
   - `YYYY`: Unified 4-digit incremental session ID (all plots from a single run share the same ID).
   - `XXXXX`: Up to 5-character plot descriptor (`HIST`, `FFT`).
   - `<short_description>`: Concise identifier without spaces (e.g. `Accel_raw`, `Gyro_raw`, `Mag_raw`, `Baro_raw`).
-- Zero external state tracking: Next run ID is determined dynamically by scanning `analyzers/img/` for `max(id) + 1` (starting at `0000`).
+- Zero external state tracking: Next run ID is determined dynamically by scanning `analyzers/artifacts/flight_img/` for `max(id) + 1` (starting at `0000`).
 
 ---
 
@@ -146,6 +146,6 @@ The following legacy scripts have been decommissioned and removed from `analyzer
 ## 5. Cross-References & Traceability
 
 - **Predecessor Note**: `[Note 0018]` restored physical MicroSD SPI logging and specified the binary file format.
-- **Companion Script**: [`analyzers/universal_flight_analyzer.py`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/universal_flight_analyzer.py) implements the full decoding and signal processing specification.
-- **Data Target**: [`analyzers/binary_black_box_data/`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/binary_black_box_data) contains flight logs (`LOG_XXXX.BIN`).
-- **Artifacts Output**: [`analyzers/img/`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/img) stores versioned distribution plots, FFT spectra, and session logs.
+- **Companion Script**: [`analyzers/tools/flight_analyzer.py`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/tools/flight_analyzer.py) implements the full decoding and signal processing specification.
+- **Data Target**: [`analyzers/data/`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/data) contains flight logs (`LOG_XXXX.BIN`).
+- **Artifacts Output**: [`analyzers/artifacts/flight_img/`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers/artifacts/flight_img) stores versioned distribution plots, FFT spectra, and session logs.

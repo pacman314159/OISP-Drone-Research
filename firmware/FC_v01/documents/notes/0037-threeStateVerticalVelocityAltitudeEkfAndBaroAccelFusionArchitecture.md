@@ -128,7 +128,7 @@ From offline statistical processing of flight blackbox dataset `LOG_0032.BIN` ($
 5. **Telemetry & Blackbox Downlink Integration**:
    - **BLE Telemetry Streaming ([Note 0010], [Note 0021])**: Added `BLE_CHAR_ALT_UUID`, `BleAltPacket` (16 bytes: `ts` + `[z, vz, az_inertial]`), and `BLE_TELEM_MASK_ALT` into `ble_telem_task()`.
    - **SD Card Blackbox Logging ([Note 0018])**: Defined `PktAlt` (20 bytes: `type` 0x0B + `timestamp_us` + 3-byte pad + `Vec3<float> state`) logged into `sd_logger_task()` via `LOG_MASK_ALT`.
-   - **Offline Decoding**: Updated `analyzers/universal_flight_analyzer.py` to decode `PKT_TYPE_ALT` records into `log_data.alt_state`.
+   - **Offline Decoding**: Updated `analyzers/tools/flight_analyzer.py` to decode `PKT_TYPE_ALT` records into `log_data.alt_state`.
 
 ---
 
@@ -155,4 +155,4 @@ From offline statistical processing of flight blackbox dataset `LOG_0032.BIN` ($
    - `src/drivers/telemetry/ble_driver.cpp`: Registered `p_alt_char` characteristic and subscription dispatch.
    - `src/core/telemetry/ble_telem_tasks.cpp`: Added `s_ch_alt` telemetry channel.
    - `src/core/blackbox/sd_logger_task.cpp`: Added `PktAlt` (20 bytes) logging logic for `LOG_MASK_ALT`.
-   - `analyzers/universal_flight_analyzer.py`: Added `PKT_TYPE_ALT` parser.
+   - `analyzers/tools/flight_analyzer.py`: Added `PKT_TYPE_ALT` parser.

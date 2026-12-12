@@ -1,0 +1,199 @@
+{
+  "base_us": 4293467295,
+  "file": "D:\\OneDrive_MSFT\\Work\\Drone_Research\\analyzers\\artifacts\\legacy\\testdata\\TRACE_TEST_GAP.BIN",
+  "file_size": 47856,
+  "global": {
+    "base_abs_us": 4293467295,
+    "dropped": 60,
+    "duration_s": 10.043721,
+    "duration_us": 10043721,
+    "first_start_abs_us": 4293467295,
+    "last_end_abs_us": 4303511016,
+    "out_of_order_starts": 118,
+    "record_rate_hz": 393.28053815911454,
+    "stop_reason": 2,
+    "total_records": 3950,
+    "wrap_crossings": 1
+  },
+  "min_size": 47856,
+  "padding_bytes": 0,
+  "removed": [],
+  "seed": 20261126,
+  "tasks": {
+    "ACCEL_GYRO_DAQ": {
+      "core0_pct": 99.1,
+      "core1_pct": 0.9,
+      "first_start_us": 4293467295,
+      "freq_hz": 479.5847789051792,
+      "iterations": 2000,
+      "jitter_us": 600.3056063728319,
+      "last_start_us": 4297635484,
+      "migrations": 3,
+      "name": "ACCEL_GYRO_DAQ",
+      "period_max_us": 12000.0,
+      "period_mean_us": 2085.137068534267,
+      "period_median_us": 2001.0,
+      "period_min_us": 1900.0,
+      "period_p99_us": 5981.599999999996,
+      "runtime_mean_us": 180.7985,
+      "runtime_min_us": 76.0,
+      "runtime_wcet_us": 1500.0,
+      "span_us": 4168189,
+      "task_id": 0
+    },
+    "ACCEL_GYRO_PREP": {
+      "iterations": 0,
+      "name": "ACCEL_GYRO_PREP",
+      "task_id": 1
+    },
+    "BARO_DAQ": {
+      "core0_pct": 99.0,
+      "core1_pct": 1.0,
+      "first_start_us": 4293474295,
+      "freq_hz": 49.78497678962525,
+      "iterations": 500,
+      "jitter_us": 1048.4225937334738,
+      "last_start_us": 4303497399,
+      "migrations": 0,
+      "name": "BARO_DAQ",
+      "period_max_us": 40000.0,
+      "period_mean_us": 20086.380761523047,
+      "period_median_us": 20012.0,
+      "period_min_us": 19065.0,
+      "period_p99_us": 20915.519999999997,
+      "runtime_mean_us": 917.788,
+      "runtime_min_us": 511.0,
+      "runtime_wcet_us": 3200.0,
+      "span_us": 10023104,
+      "task_id": 2
+    },
+    "BLE_OTA": {
+      "iterations": 0,
+      "name": "BLE_OTA",
+      "task_id": 7
+    },
+    "BLE_TELEM": {
+      "iterations": 0,
+      "name": "BLE_TELEM",
+      "task_id": 5
+    },
+    "CALIB_ACCEL": {
+      "iterations": 0,
+      "name": "CALIB_ACCEL",
+      "task_id": 11
+    },
+    "CALIB_BARO": {
+      "iterations": 0,
+      "name": "CALIB_BARO",
+      "task_id": 13
+    },
+    "CALIB_GYRO": {
+      "iterations": 0,
+      "name": "CALIB_GYRO",
+      "task_id": 10
+    },
+    "CALIB_MAG": {
+      "iterations": 0,
+      "name": "CALIB_MAG",
+      "task_id": 12
+    },
+    "EKF_ALTITUDE": {
+      "iterations": 0,
+      "name": "EKF_ALTITUDE",
+      "task_id": 17
+    },
+    "EKF_ROLL_PITCH": {
+      "iterations": 0,
+      "name": "EKF_ROLL_PITCH",
+      "task_id": 15
+    },
+    "EKF_YAW": {
+      "core0_pct": 88.93617021276596,
+      "core1_pct": 11.063829787234043,
+      "first_start_us": 4293470295,
+      "freq_hz": 93.52112720944908,
+      "iterations": 940,
+      "jitter_us": 19541.28216696561,
+      "last_start_us": 4303510807,
+      "migrations": 5,
+      "name": "EKF_YAW",
+      "period_max_us": 608602.0,
+      "period_mean_us": 10692.771033013845,
+      "period_median_us": 10004.0,
+      "period_min_us": 9395.0,
+      "period_p99_us": 12063.840000000002,
+      "runtime_mean_us": 259.6159574468085,
+      "runtime_min_us": 89.0,
+      "runtime_wcet_us": 1800.0,
+      "span_us": 10040512,
+      "task_id": 16
+    },
+    "FSM_MAIN": {
+      "iterations": 0,
+      "name": "FSM_MAIN",
+      "task_id": 8
+    },
+    "MAG_DAQ": {
+      "iterations": 0,
+      "name": "MAG_DAQ",
+      "task_id": 3
+    },
+    "MAG_PREPROCESS": {
+      "iterations": 0,
+      "name": "MAG_PREPROCESS",
+      "task_id": 4
+    },
+    "MOTOR": {
+      "core0_pct": 97.2,
+      "core1_pct": 2.8,
+      "first_start_us": 4293468295,
+      "freq_hz": 249.35487546248083,
+      "iterations": 500,
+      "jitter_us": 145.68533047416986,
+      "last_start_us": 4295469459,
+      "migrations": 2,
+      "name": "MOTOR",
+      "period_max_us": 6000.0,
+      "period_mean_us": 4010.3486973947897,
+      "period_median_us": 3998.0,
+      "period_min_us": 3825.0,
+      "period_p99_us": 4621.179999999997,
+      "runtime_mean_us": 94.696,
+      "runtime_min_us": 49.0,
+      "runtime_wcet_us": 420.0,
+      "span_us": 2001164,
+      "task_id": 18
+    },
+    "RC_RECEIVER": {
+      "iterations": 0,
+      "name": "RC_RECEIVER",
+      "task_id": 14
+    },
+    "SD_LOGGER": {
+      "iterations": 0,
+      "name": "SD_LOGGER",
+      "task_id": 6
+    },
+    "STATUS_LED": {
+      "core0_pct": 100.0,
+      "core1_pct": 0.0,
+      "first_start_us": 4293967295,
+      "freq_hz": 1.0082343620609924,
+      "iterations": 10,
+      "jitter_us": 61132.23894035872,
+      "last_start_us": 4302893791,
+      "migrations": 0,
+      "name": "STATUS_LED",
+      "period_max_us": 1099391.0,
+      "period_mean_us": 991832.8888888889,
+      "period_median_us": 1009669.0,
+      "period_min_us": 887978.0,
+      "period_p99_us": 1093549.4,
+      "runtime_mean_us": 49.2,
+      "runtime_min_us": 27.0,
+      "runtime_wcet_us": 92.0,
+      "span_us": 8926496,
+      "task_id": 9
+    }
+  }
+}

@@ -21,7 +21,7 @@ references:
 - **Date**: 2026-10-27
 - **Time**: 22:34:00 +07:00
 - **Status**: Approved & Enforced Architectural Decision
-- **Module Context**: Layer 3 Middleware (`src/middleware/sysview_tracing.h/.cpp`), Layer 4 Calibration Tasks (`src/core/sensor/calib_tasks.cpp`), RTOS Timing Analyzers (`analyzers/sysview_dual_core_analyzer.py`)
+- **Module Context**: Layer 3 Middleware (`src/middleware/sysview_tracing.h/.cpp`), Layer 4 Calibration Tasks (`src/core/sensor/calib_tasks.cpp`), RTOS Timing Analyzers (`analyzers/tools/sysview_report.py`)
 
 ---
 
@@ -71,3 +71,9 @@ SystemView profiling is an engineering tool for verifying hard real-time flight 
    - `TASK_BLE_TELEM_ID` (20 Hz)
    - `TASK_RC_RECEIVER_ID` (50 Hz)
    - `TASK_FSM_ID` (100 Hz)
+
+---
+
+## 5. Cross-References & Traceability
+- [[0057-systemViewJtagShortSnapshotCeilingAndPsramSdEscalation]]: this exclusion list is superseded in practice by the marker-coverage contract in `0007` §9 (one `SYSVIEW` pair per `TaskIDs` entry, calibration workers included). It does not affect the 2026-11-22 capture: calibration workers are dormant outside `CALIB`, so they never appear in a `PREFLIGHT`/`READY` trace window.
+

@@ -256,7 +256,7 @@ $$\mathbf{x} = \begin{bmatrix} q_0 & q_1 & q_2 & q_3 & b_{gx} & b_{gy} & b_{gz} 
 - **Cascaded PID Class**: [`firmware/FC_v01/src/control/cascaded_pid.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/control)
 - **Motor Mixer Matrix**: [`firmware/FC_v01/src/control/motor_mixer.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/control)
 - **EKF Math & Matrix Library**: [`firmware/EKF-sensor-fusion/test/EKF.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/EKF-sensor-fusion/test)
-- **Signal Analyzers (Python)**: [`analyzers/imu_fft.py`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers)
+- **Signal Analyzers (Python)**: [`analyzers/`](file:///d:/OneDrive_MSFT/Work/Drone_Research/analyzers) — numbered workspace; see `analyzers/AGENTS.md`. Reusable tools in `analyzers/tools/`, data as `PREFIX_NNNN` in `analyzers/data/`, single-use outputs numbered `NNNN` in `analyzers/artifacts/`.
 
 ---
 
