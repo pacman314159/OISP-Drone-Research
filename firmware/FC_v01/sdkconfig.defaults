@@ -49,6 +49,12 @@ CONFIG_APPTRACE_SV_EVT_ISR_TO_SCHED_ENABLE=n
 CONFIG_APPTRACE_SV_EVT_TIMER_ENTER_ENABLE=n
 CONFIG_APPTRACE_SV_EVT_TIMER_EXIT_ENABLE=n
 
+# Full-system trace bandwidth: the 19-task build overruns the 16 KB TRAX buffer
+# when task ready-state transitions are also streamed. Exec events + user markers
+# are sufficient for runtime/period/jitter; ready events are redundant here.
+CONFIG_APPTRACE_SV_EVT_TASK_START_READY_ENABLE=n
+CONFIG_APPTRACE_SV_EVT_TASK_STOP_READY_ENABLE=n
+
 CONFIG_SYSVIEW_EVT_ISR_ENTER_ENABLE=n
 CONFIG_SYSVIEW_EVT_ISR_EXIT_ENABLE=n
 CONFIG_SYSVIEW_EVT_ISR_TO_SCHEDULER_ENABLE=n

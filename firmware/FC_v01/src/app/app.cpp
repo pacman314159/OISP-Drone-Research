@@ -26,6 +26,8 @@
 #include "core/sensor/sensor_preprocess_tasks.h"
 #include "core/telemetry/ble_telem_tasks.h"
 #include "core/blackbox/sd_logger_task.h"
+#include "core/blackbox/trace_sd_task.h"
+#include "middleware/trace_sd.h"
 #include "core/telemetry/ble_ota_tasks.h"
 #include "core/interface/user_button.h"
 #include "core/interface/interface_tasks.h"
@@ -122,8 +124,20 @@ void app_start(){
   if constexpr(ACTIVE_BLE_TELEM_MASK != BLE_TELEM_MASK_NONE)
     xTaskCreatePinnedToCore(ble_telem_task, TASK_BLE_TELEM_NAME, TASK_BLE_TELEM_STACK_SIZE, nullptr, TASK_BLE_TELEM_PRIORITY, &app_task_handles[TASK_BLE_TELEM_ID], TASK_BLE_TELEM_CORE);
 
+#if ENABLE_SD_TRACE
+  // Trace build (C10): the PSRAM trace pump is the only SD-card writer, so the
+  // flight sd_logger_task is deliberately NOT created - two writers would fight
+  // over the card/FATFS. The ring is allocated here, in normal app_start context
+  // (PSRAM and SPI are up), never from a static initialiser.
+  // The pump has no TaskIDs entry (config.h is untouched by the trace work), so
+  // it gets no registry slot: Layer 5 cannot suspend it, which is fine for a
+  // bench-only capture build.
+  trace_sd_init();
+  xTaskCreatePinnedToCore(trace_sd_task, TRACE_SD_PUMP_NAME, TRACE_SD_PUMP_STACK_SIZE, &sd_driver, TRACE_SD_PUMP_PRIORITY, nullptr, TRACE_SD_PUMP_CORE);
+#else
   if constexpr(ACTIVE_SD_LOG_PACKETS_MASK != LOG_MASK_NONE)
     xTaskCreatePinnedToCore(sd_logger_task, TASK_SD_LOGGER_NAME, TASK_SD_LOGGER_STACK_SIZE, &sd_driver, TASK_SD_LOGGER_PRIORITY, &app_task_handles[TASK_SD_LOGGER_ID], TASK_SD_LOGGER_CORE);
+#endif
 
   fsm_init();
   xTaskCreatePinnedToCore(fsm_task, TASK_FSM_NAME, TASK_FSM_STACK_SIZE, nullptr, TASK_FSM_PRIORITY, &app_task_handles[TASK_FSM_ID], TASK_FSM_CORE);

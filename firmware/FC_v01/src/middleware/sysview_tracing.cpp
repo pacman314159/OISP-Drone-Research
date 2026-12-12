@@ -1,5 +1,12 @@
 #include "sysview_tracing.h"
 
+// This TU owns sysview_init_markers() whenever a transport is compiled in AND
+// the IDF sdkconfig still advertises the SYSVIEW/apptrace CONFIG_* macros —
+// in those cases the header only *declares* the symbol (see sysview_tracing.h).
+// With both transports off (ENABLE_SD_TRACE=0 and ENABLE_SYSVIEW_TRACING=0) the
+// header provides the inline stub and this TU must compile nothing.
+#if ENABLE_SYSVIEW_TRACING || ENABLE_SD_TRACE
+
 #if (defined(CONFIG_SYSVIEW_ENABLE) && CONFIG_SYSVIEW_ENABLE) || (defined(CONFIG_SEGGER_SYSVIEW_ENABLE) && CONFIG_SEGGER_SYSVIEW_ENABLE) || (defined(CONFIG_APPTRACE_SV_ENABLE) && CONFIG_APPTRACE_SV_ENABLE)
 
 // Marker resource table: one row per TaskIDs entry.
@@ -43,3 +50,5 @@ void sysview_init_markers(){
 }
 
 #endif
+
+#endif // ENABLE_SYSVIEW_TRACING || ENABLE_SD_TRACE

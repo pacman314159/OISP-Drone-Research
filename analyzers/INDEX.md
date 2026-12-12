@@ -68,6 +68,11 @@ counters.
 | TRC_0010 | data | data/TRC_0010.BIN | 2026-12-12 | PSRAM trace capture |  |
 | TRC_0011 | data | data/TRC_0011.BIN | 2026-12-12 | PSRAM trace capture |  |
 | TRC_0012 | data | data/TRC_0012.BIN | 2026-12-12 | PSRAM trace capture |  |
+| 0000 | probe | probes/0000_slice_view.py | 2026-12-12 | single-use forensic timeline of ACCEL_GYRO_DAQ WCET slice | outputs 0005_slice_view.png (when run) |
+| 0001 | figure | artifacts/0001_async_i2c_sequence.html | 2026-12-12 | archify sequence diagram: FC_v01 async I2C IMU path |  |
+| 0002 | report | artifacts/0002_trace_metrics.html | 2026-12-12 | SD trace metrics dashboard: core occupancy, jitter, WCET, runtime histograms | TRC_0008 |
+| 0003 | figure | artifacts/0003_bldc_thrust_test.png | 2026-08-06 | BLDC voltage/PWM thrust test figure (old bench asset) | BNC_0000 |
+| 0004 | figure | artifacts/0004_bldc_thrust_test_copy.png | 2026-08-06 | BLDC voltage/PWM thrust test figure, second variant | BNC_0000 |
 
 ## Legacy (pre-ledger artifacts)
 
@@ -121,4 +126,3 @@ counters.
 | trace_sd_period_hist.png | artifacts\legacy\trace\trc0007\trace_sd_period_hist.png |
 | trace_sd_report.md | artifacts\legacy\trace\trc0007\trace_sd_report.md |
 | trace_sd_table.csv | artifacts\legacy\trace\trc0007\trace_sd_table.csv |
-| 0000 | probe | probes/0000_slice_view.py | 2026-12-12 | single-use forensic timeline of ACCEL_GYRO_DAQ WCET slice | outputs 0001_slice_view.png |

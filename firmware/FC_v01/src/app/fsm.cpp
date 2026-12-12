@@ -271,6 +271,33 @@ static void fsm_on_state_transition(SystemState from, SystemState to){
       break;
   }
 
+  // ---------------------------------------------------------------------------
+  // [C11] One-way safe-shutdown latch, asserted exactly ONCE PER ENTRY into a
+  // terminal state. It lives in this transition hook rather than inside
+  // handle_state_postflight() for three reasons:
+  //   1. a `static bool` guard only fires on the first entry of the boot; a hook
+  //      fires on every entry;
+  //   2. it does not depend on WHICH event/rule caused the transition. The FSM
+  //      event word is a sticky bitmask and evaluate_state_transitions() executes
+  //      only the FIRST matching rule per tick, so an event can be coalesced away
+  //      and never surface as an edge - the state itself cannot;
+  //   3. the consumer polls a LEVEL (volatile bool), never an edge, so the request
+  //      cannot be lost between two FSM ticks.
+  // The writer that owns the card consumes it: sd_logger_task in a flight build,
+  // the PSRAM trace pump in a trace build. A null handle only means the writer
+  // polls instead of waiting on a task notification.
+  if(to == POSTFLIGHT || to == CRASHED || to == FREEFALL){
+    sd_stop_logging_requested = true;
+    if(to == POSTFLIGHT)
+      Serial.println("[FSM] Entered POSTFLIGHT! Requesting SD card logger shutdown...");
+    else
+      Serial.printf("[FSM] Entered terminal state %d - requesting immediate SD finalize.\n",
+                    static_cast<int>(to));
+    TaskHandle_t sd_handle = ipc_get_task(TASK_SD_LOGGER_ID);
+    if(sd_handle != nullptr)
+      xTaskNotifyGive(sd_handle);
+  }
+
   if(dispatch_led && led_cmd_queue != nullptr)
     xQueueSend(led_cmd_queue, &cmd, 0);
 }
@@ -722,15 +749,9 @@ static void handle_state_flight(){
 }
 
 static void handle_state_postflight(){
-  static bool s_postflight_actions_done = false;
-  if(!s_postflight_actions_done){
-    s_postflight_actions_done = true;
-    Serial.println("[FSM] Entered POSTFLIGHT! Requesting SD card logger shutdown...");
-    sd_stop_logging_requested = true;
-    TaskHandle_t sd_handle = ipc_get_task(TASK_SD_LOGGER_ID);
-    if(sd_handle != nullptr)
-      xTaskNotifyGive(sd_handle);
-  }
+  // The shutdown request itself is asserted by fsm_on_state_transition() on
+  // entry, so it fires on every entry and independently of the event that got us
+  // here. Nothing to do per tick: POSTFLIGHT is terminal in this rule set.
   evaluate_state_transitions();
 }
 

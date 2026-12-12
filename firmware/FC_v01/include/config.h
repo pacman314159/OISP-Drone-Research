@@ -21,7 +21,7 @@ constexpr float STANDARD_GRAVITY_MSS = 9.80665f; // Standard acceleration due to
 // SYSTEM & ARCHITECTURE FEATURE FLAGS
 // =============================================================================
 constexpr bool ENABLE_SIMD_ACCELERATION = true;  // Hardware SIMD Vector Math Acceleration Flag
-#define DISABLE_I2C1_FOR_JTAG 0                  // Set to 1 if GPIO 19/20 are dedicated to hardware JTAG debugging
+#define DISABLE_I2C1_FOR_JTAG 1                  // GPIO 19/20 belong to the USB-Serial-JTAG PHY; I2C1 stays uninstantiated (no device since 0052)
 
 // =============================================================================
 // ESP32-S3 HARDWARE PIN DEFINITIONS
@@ -402,9 +402,9 @@ constexpr uint16_t ACTIVE_SD_LOG_PACKETS_MASK =
     | LOG_MASK_BARO_RAW
     // | LOG_MASK_BARO_FILT // Disabled: avoids duplicate baro logging (reads identical pressure ring buffer as BARO_RAW)
     // | LOG_MASK_ATT_QUAT
-    // | LOG_MASK_ATT_EULER
+    | LOG_MASK_ATT_EULER
     // | LOG_MASK_RC
-    // | LOG_MASK_ALT
+    | LOG_MASK_ALT
     ;
 
 enum LogLimitMode : uint8_t {
@@ -513,3 +513,35 @@ constexpr float    CALIB_MAG_ADAM_TOL               = 1e-6f; // Early stopping t
 constexpr uint8_t  RGB_LED_DEFAULT_BRIGHTNESS       = 64;
 constexpr size_t   LED_CMD_QUEUE_DEPTH              = 16;
 constexpr uint32_t USER_BTN_HOLD_DURATION_MS        = 3000;
+
+// =============================================================================
+// SD TRACE PROFILER (PSRAM BURST -> SD DRAIN)
+// =============================================================================
+// On-board replacement for the JTAG/SystemView transport: SYSVIEW_START/END push
+// one 12-byte record per completed task iteration into a PSRAM ring, and a
+// low-priority pump task (core/blackbox) drains the ring to the SD card.
+// The two transports are compile-time mutually exclusive (C10); the #error guard
+// lives in middleware/sysview_tracing.h — never set both flags to 1.
+// The two selector flags MUST stay #define: they are consumed by the preprocessor
+// (#if / #error in middleware/sysview_tracing.h, #if guards in app.cpp and
+// core/blackbox/trace_sd_task.cpp), which cannot see constexpr values.
+// Everything else below follows the file's constexpr convention.
+#define ENABLE_SD_TRACE             0   // New PSRAM -> SD trace path (OFF for this bench: blackbox mode logs EKF attitude/altitude)
+#define ENABLE_SYSVIEW_TRACING      0   // Old JTAG/SystemView path (must be 0 when ENABLE_SD_TRACE=1)
+
+constexpr size_t   TRACE_SD_RING_BYTES           = (4u << 20); // 4 MB PSRAM ring, runtime fallback 2 MB
+constexpr size_t   TRACE_SD_DUMP_TRIGGER_BYTES   = 8192;       // Pump dumps while level >= this
+constexpr size_t   TRACE_SD_CHUNK_BYTES          = 8192;       // Pump chunk size (one SD write)
+constexpr uint8_t  TRACE_SD_MAX_CHUNKS_PER_WAKE  = 4;          // Bounded drain work per wake (keeps pump jitter low)
+constexpr uint32_t TRACE_SD_PUMP_PERIOD_MS       = 100;        // Pump task check period
+constexpr uint8_t  TRACE_SD_HIGH_WATER_PCT       = 90;         // Stop reason 3 threshold (% of ring bytes)
+constexpr uint32_t TRACE_SD_FSYNC_EVERY_BYTES    = 0;          // 0 = fsync only at close
+constexpr uint32_t TRACE_SD_DURATION_MS          = 20000;      // Default capture duration
+constexpr uint32_t TRACE_SD_AUTOSTART_DELAY_MS   = 3000;       // Boot delay before the capture arms
+
+// Bench drill (plan M2.2 overflow drill): set to true to make the pump artificially
+// slower than the production rate (8 KB per chunk + delay), so the ring level
+// climbs visibly, the high-water stop fires, and the conservation ledger can be
+// watched end-to-end. MUST be false for any real measurement.
+constexpr bool     TRACE_SD_THROTTLE_PUMP        = false;      // true = pump deliberately slower than production
+constexpr uint32_t TRACE_SD_THROTTLE_DELAY_MS    = 400;        // Extra delay per chunk when throttled (~20 KB/s vs 30.6 KB/s production)

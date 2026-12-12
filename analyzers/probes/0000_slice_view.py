@@ -8,7 +8,7 @@ import os
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
-output_path = r"D:\OneDrive_MSFT\Work\Drone_Research\analyzers\artifacts\0001_slice_view.png"
+output_path = r"D:\OneDrive_MSFT\Work\Drone_Research\analyzers\artifacts\0005_slice_view.png"
 
 fig, ax = plt.subplots(figsize=(16, 8))
 
