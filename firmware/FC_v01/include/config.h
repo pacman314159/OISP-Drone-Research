@@ -23,6 +23,11 @@ constexpr float STANDARD_GRAVITY_MSS = 9.80665f; // Standard acceleration due to
 constexpr bool ENABLE_SIMD_ACCELERATION = true;  // Hardware SIMD Vector Math Acceleration Flag
 #define DISABLE_I2C1_FOR_JTAG 1                  // GPIO 19/20 belong to the USB-Serial-JTAG PHY; I2C1 stays uninstantiated (no device since 0052)
 
+// ENABLE_SD_TRACE MUST stay a #define: it is consumed by the preprocessor
+// (#if in middleware/trace_hooks.h, #if guards in app.cpp and
+// core/blackbox/trace_sd_task.cpp), which cannot see constexpr values.
+#define ENABLE_SD_TRACE             0
+
 // =============================================================================
 // ESP32-S3 HARDWARE PIN DEFINITIONS
 // =============================================================================
@@ -85,7 +90,10 @@ constexpr int RGB_LED_PIN       = 2;  // WS2812 Single RGB Status LED on PCB v02
 // BUS & PERIPHERAL HARDWARE OPERATING CONFIGURATIONS
 // =============================================================================
 // I2C Bus Operating Modes & Frequencies
-constexpr bool     SYSTEM_I2C0_MODE_ASYNC       = false;
+// I2C0 mode: when ENABLE_IMU_ASYNC_BURST is 1 the IDF master driver owns port 0
+// and only the MPU6050 burst is asynchronous (note 0059). Set it to 0 to build
+// the fully synchronous Arduino Wire path instead.
+#define ENABLE_IMU_ASYNC_BURST        1
 constexpr bool     SYSTEM_I2C1_MODE_ASYNC       = false;   // RESERVED: I2C1 has no device (C11)
 constexpr uint32_t I2C_FREQ_HZ                  = 400000;
 
@@ -522,11 +530,9 @@ constexpr uint32_t USER_BTN_HOLD_DURATION_MS        = 3000;
 // (core/blackbox) drains the ring to the SD card. This is the only transport —
 // the SEGGER SystemView / JTAG path was retired (2026-12-12) because TRAX could
 // not carry the 19-task load (note 0057).
-// ENABLE_SD_TRACE MUST stay a #define: it is consumed by the preprocessor
-// (#if in middleware/trace_hooks.h, #if guards in app.cpp and
-// core/blackbox/trace_sd_task.cpp), which cannot see constexpr values.
-// Everything else below follows the file's constexpr convention.
-#define ENABLE_SD_TRACE             0   // PSRAM -> SD trace path (OFF for this bench: blackbox mode logs EKF attitude/altitude)
+// ENABLE_SD_TRACE gates all of this; the I2C0 switch is independent
+// (ENABLE_IMU_ASYNC_BURST). Everything below follows the file's constexpr
+// convention.
 
 constexpr size_t   TRACE_SD_RING_BYTES           = (4u << 20); // 4 MB PSRAM ring, runtime fallback 2 MB
 constexpr size_t   TRACE_SD_DUMP_TRIGGER_BYTES   = 8192;       // Pump dumps while level >= this

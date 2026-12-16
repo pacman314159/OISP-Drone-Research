@@ -46,10 +46,17 @@ bool ESP32_I2C::read_reg_multi(uint8_t dev_addr, uint8_t reg_addr, uint8_t* buf,
 }
 
 #include "config.h"
+#include "platforms/hal/hal_i2c_idf.h"
 
 HAL_I2C& get_i2c0_bus(){
+#if (ENABLE_IMU_ASYNC_BURST)
+  // IDF mode: the IDF master driver owns port 0, so the Wire implementation
+  // must not be constructed at all (both cannot own the same port).
+  return get_i2c0_bus_idf();
+#else
   static ESP32_I2C i2c0_inst(Wire, I2C0_SDA_PIN, I2C0_SCL_PIN);
   return i2c0_inst;
+#endif
 }
 
 #if (!defined(DISABLE_I2C1_FOR_JTAG) || (DISABLE_I2C1_FOR_JTAG == 0))

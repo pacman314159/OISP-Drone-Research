@@ -113,19 +113,16 @@ bool MPU6050::enable_bypass(){
   return _i2c.write_reg(_dev_addr, REG_INT_CFG, int_cfg);
 }
 
-bool MPU6050::get_all_data_raw(int16_t accel_raw_msb[3], int16_t gyro_raw_msb[3], int16_t& temp_raw_msb){
-  if(accel_raw_msb == nullptr || gyro_raw_msb == nullptr) return false;
+bool MPU6050::unpack_burst(const uint8_t* buf, int16_t accel_raw_msb[3], int16_t gyro_raw_msb[3], int16_t& temp_raw_msb){
+  if(buf == nullptr || accel_raw_msb == nullptr || gyro_raw_msb == nullptr) return false;
 
-  uint8_t raw_buf[14];
-  if(!_i2c.read_reg_multi(_dev_addr, REG_ACCEL_X, raw_buf, 14)) return false;
-
-  _accel_raw_x = static_cast<int16_t>((raw_buf[0] << 8) | raw_buf[1]);
-  _accel_raw_y = static_cast<int16_t>((raw_buf[2] << 8) | raw_buf[3]);
-  _accel_raw_z = static_cast<int16_t>((raw_buf[4] << 8) | raw_buf[5]);
-  _temp_raw    = static_cast<int16_t>((raw_buf[6] << 8) | raw_buf[7]);
-  _gyro_raw_x  = static_cast<int16_t>((raw_buf[8] << 8) | raw_buf[9]);
-  _gyro_raw_y  = static_cast<int16_t>((raw_buf[10] << 8) | raw_buf[11]);
-  _gyro_raw_z  = static_cast<int16_t>((raw_buf[12] << 8) | raw_buf[13]);
+  _accel_raw_x = static_cast<int16_t>((buf[0] << 8) | buf[1]);
+  _accel_raw_y = static_cast<int16_t>((buf[2] << 8) | buf[3]);
+  _accel_raw_z = static_cast<int16_t>((buf[4] << 8) | buf[5]);
+  _temp_raw    = static_cast<int16_t>((buf[6] << 8) | buf[7]);
+  _gyro_raw_x  = static_cast<int16_t>((buf[8] << 8) | buf[9]);
+  _gyro_raw_y  = static_cast<int16_t>((buf[10] << 8) | buf[11]);
+  _gyro_raw_z  = static_cast<int16_t>((buf[12] << 8) | buf[13]);
 
   accel_raw_msb[0] = _accel_raw_x;
   accel_raw_msb[1] = _accel_raw_y;
@@ -140,17 +137,13 @@ bool MPU6050::get_all_data_raw(int16_t accel_raw_msb[3], int16_t gyro_raw_msb[3]
   return true;
 }
 
-bool MPU6050::get_all_data(float accel[3], float gyro[3], float& temp){
-  if(accel == nullptr || gyro == nullptr) return false;
+bool MPU6050::scale_raw(const int16_t accel_raw_msb[3], const int16_t gyro_raw_msb[3], int16_t temp_raw_msb,
+                        float accel[3], float gyro[3], float& temp){
+  if(accel_raw_msb == nullptr || gyro_raw_msb == nullptr || accel == nullptr || gyro == nullptr) return false;
 
-  int16_t accel_raw[3], gyro_raw[3];
-  int16_t temp_raw = 0;
-
-  if(!get_all_data_raw(accel_raw, gyro_raw, temp_raw)) return false;
-
-  accel[0] = static_cast<float>(accel_raw[0]);
-  accel[1] = static_cast<float>(accel_raw[1]);
-  accel[2] = static_cast<float>(accel_raw[2]);
+  accel[0] = static_cast<float>(accel_raw_msb[0]);
+  accel[1] = static_cast<float>(accel_raw_msb[1]);
+  accel[2] = static_cast<float>(accel_raw_msb[2]);
 #if (ENABLE_SIMD_ACCELERATION)
   hal_simd::scale(accel, _inv_accel_sens, accel, 3);
 #else
@@ -159,9 +152,9 @@ bool MPU6050::get_all_data(float accel[3], float gyro[3], float& temp){
   accel[2] *= _inv_accel_sens;
 #endif
 
-  gyro[0] = static_cast<float>(gyro_raw[0]);
-  gyro[1] = static_cast<float>(gyro_raw[1]);
-  gyro[2] = static_cast<float>(gyro_raw[2]);
+  gyro[0] = static_cast<float>(gyro_raw_msb[0]);
+  gyro[1] = static_cast<float>(gyro_raw_msb[1]);
+  gyro[2] = static_cast<float>(gyro_raw_msb[2]);
 #if (ENABLE_SIMD_ACCELERATION)
   hal_simd::scale(gyro, _inv_gyro_sens, gyro, 3);
 #else
@@ -170,13 +163,46 @@ bool MPU6050::get_all_data(float accel[3], float gyro[3], float& temp){
   gyro[2] *= _inv_gyro_sens;
 #endif
 
-  temp = (static_cast<float>(temp_raw) / 340.0f) + 36.53f;
+  temp = (static_cast<float>(temp_raw_msb) / 340.0f) + 36.53f;
 
   return true;
 }
 
-#if (SYSTEM_I2C0_MODE_ASYNC)
-bool MPU6050::get_all_data_async(i2c_async_cb_t cb, void* user_arg){
-  return false;
+bool MPU6050::get_all_data_raw(int16_t accel_raw_msb[3], int16_t gyro_raw_msb[3], int16_t& temp_raw_msb){
+  if(accel_raw_msb == nullptr || gyro_raw_msb == nullptr) return false;
+
+  uint8_t raw_buf[MPU6050_BURST_LEN];
+  if(!_i2c.read_reg_multi(_dev_addr, REG_ACCEL_X, raw_buf, MPU6050_BURST_LEN)) return false;
+
+  return unpack_burst(raw_buf, accel_raw_msb, gyro_raw_msb, temp_raw_msb);
+}
+
+bool MPU6050::get_all_data(float accel[3], float gyro[3], float& temp){
+  if(accel == nullptr || gyro == nullptr) return false;
+
+  int16_t accel_raw[3], gyro_raw[3];
+  int16_t temp_raw = 0;
+
+  if(!get_all_data_raw(accel_raw, gyro_raw, temp_raw)) return false;
+
+  return scale_raw(accel_raw, gyro_raw, temp_raw, accel, gyro, temp);
+}
+
+#if (ENABLE_IMU_ASYNC_BURST)
+// Transfer target of the async burst: static context, never a task stack, because
+// the hardware keeps writing into it until the completion callback fires.
+static uint8_t s_async_burst[MPU6050_BURST_LEN];
+
+bool MPU6050::start_burst_async(imu_burst_cb_t cb, void* user_arg){
+  return _i2c.imu_burst_start(_dev_addr, REG_ACCEL_X, s_async_burst, MPU6050_BURST_LEN, cb, user_arg);
+}
+
+bool MPU6050::decode_async_burst(float accel[3], float gyro[3], float& temp){
+  int16_t accel_raw[3], gyro_raw[3];
+  int16_t temp_raw = 0;
+
+  if(!unpack_burst(s_async_burst, accel_raw, gyro_raw, temp_raw)) return false;
+
+  return scale_raw(accel_raw, gyro_raw, temp_raw, accel, gyro, temp);
 }
 #endif

@@ -3,13 +3,13 @@
 #include <cmath>
 #include "config.h"
 
-// Conditional HAL abstraction selector (Sync when SYSTEM_I2C0_MODE_ASYNC is false)
-#if (!SYSTEM_I2C0_MODE_ASYNC)
+// Conditional HAL abstraction selector (Sync when ENABLE_IMU_ASYNC_BURST is false)
+#if (!ENABLE_IMU_ASYNC_BURST)
   #include "platforms/hal/hal_i2c.h"
   using HAL_I2C_BUS = HAL_I2C;
 #else
-  #include "platforms/hal/hal_i2c_async.h"
-  using HAL_I2C_BUS = HAL_I2C_ASYNC;
+  #include "platforms/hal/hal_i2c_idf.h"
+  using HAL_I2C_BUS = HAL_I2C_IDF;
 #endif
 
 constexpr uint8_t BMP180_I2C_ADDR = 0x77;

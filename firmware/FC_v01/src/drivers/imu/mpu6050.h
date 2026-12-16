@@ -3,16 +3,17 @@
 #include "config.h"
 #include "platforms/hal/hal_simd.h"
 
-// Conditional HAL abstraction selector (Sync when SYSTEM_I2C0_MODE_ASYNC is false)
-#if (!SYSTEM_I2C0_MODE_ASYNC)
+// Conditional HAL abstraction selector (Sync when ENABLE_IMU_ASYNC_BURST is false)
+#if (!ENABLE_IMU_ASYNC_BURST)
   #include "platforms/hal/hal_i2c.h"
   using HAL_I2C_BUS = HAL_I2C;
 #else
-  #include "platforms/hal/hal_i2c_async.h"
-  using HAL_I2C_BUS = HAL_I2C_ASYNC;
+  #include "platforms/hal/hal_i2c_idf.h"
+  using HAL_I2C_BUS = HAL_I2C_IDF;
 #endif
 
 constexpr uint8_t MPU6050_I2C_ADDR = 0x68;
+constexpr size_t  MPU6050_BURST_LEN = 14; // ACCEL_X .. GYRO_Z, one burst
 
 // MPU6050 Hardware Register Address Map
 enum Mpu6050Register : uint8_t {
@@ -84,11 +85,18 @@ public:
   int16_t get_raw_gyro_z(){ return _gyro_raw_z; }
   int16_t get_raw_temp(){ return _temp_raw; }
 
-#if (SYSTEM_I2C0_MODE_ASYNC)
-  bool get_all_data_async(i2c_async_cb_t cb, void* user_arg);
+#if (ENABLE_IMU_ASYNC_BURST)
+  // Kick the 14-byte burst and return; the caller decodes it with
+  // decode_async_burst() once its completion callback has fired.
+  bool start_burst_async(imu_burst_cb_t cb, void* user_arg);
+  bool decode_async_burst(float accel[3], float gyro[3], float& temp);
 #endif
 
 private:
+  bool unpack_burst(const uint8_t* buf, int16_t accel_raw_msb[3], int16_t gyro_raw_msb[3], int16_t& temp_raw_msb);
+  bool scale_raw(const int16_t accel_raw_msb[3], const int16_t gyro_raw_msb[3], int16_t temp_raw_msb,
+                 float accel[3], float gyro[3], float& temp);
+
   HAL_I2C_BUS& _i2c;
   uint8_t _dev_addr;
 

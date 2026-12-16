@@ -4,6 +4,7 @@
 #include "config.h"
 
 #include "platforms/hal/hal_i2c.h"
+#include "platforms/hal/hal_i2c_idf.h"
 #include "platforms/hal/hal_pulse.h"
 #include "platforms/hal/hal_spi.h"
 #include "platforms/hal/hal_flash.h"
@@ -11,6 +12,9 @@
 #include "platforms/hal/hal_ota.h"
 
 #include "middleware/ipc.h"
+#if (ENABLE_IMU_ASYNC_BURST)
+#include "middleware/imu_burst_bridge.h"
+#endif
 
 #include "drivers/imu/mpu6050.h"
 #include "drivers/imu/hmc5883l.h"
@@ -37,7 +41,13 @@
 #include "app/fsm.h"
 
 // Pure HAL Interface Accessor (Target Hardware Decoupled per [Note 0002])
+// In IDF mode the IDF master driver owns port 0, so the same bus object is
+// reached through the IDF interface (Arduino Wire is not used on it).
+#if (ENABLE_IMU_ASYNC_BURST)
+static HAL_I2C_IDF& i2c0 = get_i2c0_bus_idf();
+#else
 static HAL_I2C& i2c0 = get_i2c0_bus();
+#endif
 
 static MPU6050 mpu(i2c0);
 static HMC5883L hmc(i2c0);
@@ -92,6 +102,14 @@ void app_start(){
     bmp.init();
     xSemaphoreGive(i2c0_mutex);
   }
+
+#if (ENABLE_IMU_ASYNC_BURST)
+  // IMU burst path: the bus and its device handles exist (main.cpp init) and the
+  // sensor bring-up above used the blocking path. Attach the completion callback
+  // now, so ACCEL_GYRO_DAQ starts kicking bursts only after it is installed.
+  if(!imu_burst_bridge_init(i2c0))
+    Serial.println("[APP] IMU burst init failed; ACCEL_GYRO_DAQ will drop samples");
+#endif
 
   status_led.init(RGB_LED_PIN);
   status_led.set_brightness(RGB_LED_DEFAULT_BRIGHTNESS);

@@ -4,6 +4,9 @@
 #include "middleware/ipc.h"
 #include "middleware/critical_section.h"
 #include "middleware/trace_hooks.h"
+#if (ENABLE_IMU_ASYNC_BURST)
+#include "middleware/imu_burst_bridge.h"
+#endif
 #include "drivers/telemetry/ble_driver.h"
 #include "drivers/telemetry/ble_packet.h"
 
@@ -110,6 +113,18 @@ void ble_telem_task(void* arg){
     if((now - last_wake_time) > (period_ticks * 2))
       last_wake_time = now;
     vTaskDelayUntil(&last_wake_time, period_ticks);
+
+#if (ENABLE_IMU_ASYNC_BURST)
+    // Consumer of the IMU burst error counter (watchdog timeouts / failed kicks).
+    static uint32_t last_imu_burst_errors = 0;
+    uint32_t imu_burst_errors = imu_burst_bridge_error_count();
+    if(imu_burst_errors != last_imu_burst_errors){
+      Serial.printf("[TELEM] IMU burst errors: %lu (+%lu)\n",
+                    static_cast<unsigned long>(imu_burst_errors),
+                    static_cast<unsigned long>(imu_burst_errors - last_imu_burst_errors));
+      last_imu_burst_errors = imu_burst_errors;
+    }
+#endif
 
     if(!is_ble_connected()) continue;
 

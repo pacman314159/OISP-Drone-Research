@@ -3,6 +3,9 @@
 #include "config.h"
 #include "middleware/ipc.h"
 #include "middleware/trace_hooks.h"
+#if (ENABLE_IMU_ASYNC_BURST)
+#include "middleware/imu_burst_bridge.h"
+#endif
 #include "drivers/imu/mpu6050.h"
 #include "drivers/imu/hmc5883l.h"
 #include "drivers/baro/bmp180.h"
@@ -19,6 +22,12 @@ void accel_gyro_daq_task(void* arg){
   Vec3<float> accel, gyro;
   float temp = 0.0f;
 
+#if (ENABLE_IMU_ASYNC_BURST)
+  // The burst needs ~0.45 ms of wire time; 1.5 periods also covers ISR wake-up latency.
+  const TickType_t burst_wait_ticks = (period_ticks * 3) / 2;
+  imu_burst_bridge_bind_task(xTaskGetCurrentTaskHandle());
+#endif
+
   TickType_t last_wake_time = xTaskGetTickCount();
   while(true){
     // Anti-windup overrun guard: if behind schedule reset it
@@ -31,6 +40,34 @@ void accel_gyro_daq_task(void* arg){
 
     uint32_t ts_us = static_cast<uint32_t>(micros());
 
+#if (ENABLE_IMU_ASYNC_BURST)
+    if(xSemaphoreTake(i2c0_mutex, pdMS_TO_TICKS(BUS_MUTEX_TIMEOUT_MS)) == pdTRUE){
+      // Mutex is held across the whole burst window: kick -> notification -> release.
+      // The CPU is off the bus while the 14 bytes drain, so the task pays kick + copy.
+      imu_burst_bridge_arm();
+      ulTaskNotifyTake(pdTRUE, 0); // drop a late notification from a timed-out sample
+
+      bool kicked = mpu->start_burst_async(imu_burst_bridge_done, nullptr);
+      bool success = false;
+      if(kicked && ulTaskNotifyTake(pdTRUE, burst_wait_ticks) > 0)
+        success = imu_burst_bridge_completed();
+
+      // Bus recovery runs while the mutex is still held: MAG/BARO never see a
+      // reset racing their in-flight transfer. A failed kick resets nothing.
+      if(kicked && !success)
+        imu_burst_bridge_recover();
+      else if(!kicked)
+        imu_burst_bridge_note_error();
+
+      xSemaphoreGive(i2c0_mutex);
+
+      if(success && mpu->decode_async_burst(accel.m, gyro.m, temp)){
+        accel_raw.push(accel);
+        gyro_raw.push(gyro);
+        raw_accel_gyro_timestamp.push(ts_us);
+      }
+    }
+#else
     if(xSemaphoreTake(i2c0_mutex, pdMS_TO_TICKS(BUS_MUTEX_TIMEOUT_MS)) == pdTRUE){
       bool success = mpu->get_all_data(accel.m, gyro.m, temp);
       xSemaphoreGive(i2c0_mutex);
@@ -41,6 +78,7 @@ void accel_gyro_daq_task(void* arg){
         raw_accel_gyro_timestamp.push(ts_us);
       }
     }
+#endif
 
     TRACE_END(task_id); //=========================================================================
   }

@@ -37,6 +37,11 @@ CONFIG_SPIRAM_SPEED_80M=y
 CONFIG_RMT_SKIP_LEGACY_CONFLICT_CHECK=y
 CONFIG_I2C_SKIP_LEGACY_CONFLICT_CHECK=y
 
+# Async I2C completion callback runs in ISR context (driver/i2c_master.h:
+# "When CONFIG_I2C_ISR_IRAM_SAFE is enabled, the callback itself and functions
+# called by it should be placed in IRAM"). Required by the MPU6050 async burst.
+CONFIG_I2C_ISR_IRAM_SAFE=y
+
 # Flight-critical: full 240 MHz core clock (owner ruling 2026-11-20; note 0007 assumed 240 MHz)
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240
