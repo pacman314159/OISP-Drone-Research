@@ -31,6 +31,8 @@ references:
   - "[[0056-loggingOptionalAdvisoryStorageHealthAndNonGatingFlightPolicy]]"
   - "[[0057-systemViewJtagShortSnapshotCeilingAndPsramSdEscalation]]"
   - "[[0058-systemViewTeardownPsramSdSoleTimingTransport]]"
+  - "[[0059-asyncI2cImuBurstPsramSdBenchPhase]]"
+  - "[[0060-remoteBuildLabServer]]"
 ---
 
 # FC_v01 Firmware Architecture & Structure Specification
@@ -100,6 +102,7 @@ The codebase is organized into **5 decoupled structural layers**:
   - Centralizes all inter-task communication primitives, hardware ISR routing, and lock-free thread-safe queues ([`ipc.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/ipc.h), [`ipc.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/ipc.cpp)).
   - Contains thread-safe lock-free static ring buffers ([`ring_buffer.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/ring_buffer.h)) and critical section macros ([`critical_section.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/critical_section.h)).
   - Hosts the sole timing-trace transport: the `TRACE_START`/`TRACE_END` hook header ([`trace_hooks.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/trace_hooks.h)) and the PSRAM ring behind it ([`trace_sd.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/trace_sd.h), [`trace_sd.cpp`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/middleware/trace_sd.cpp)) — see §3 and `[0058]`. There is no JTAG/SystemView transport.
+  - Owns the IMU burst completion bridge (`middleware/imu_burst_bridge.*`): the `on_trans_done` callback that latches the MPU6050 burst result and notifies `ACCEL_GYRO_DAQ` lives in this layer, never in Layer 2 or Layer 4 (§4, `[0059]`). The IDF path (`HAL_I2C_IDF`) is the shipped transport in `fc-v01`; the `Wire` branch remains available behind `ENABLE_IMU_ASYNC_BURST 0`.
 
 #### Layer 2: Sensor & Peripheral Drivers Layer
 - **Directory**: [`src/drivers/`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/drivers)
@@ -110,7 +113,7 @@ The codebase is organized into **5 decoupled structural layers**:
 
 #### Layer 1: Platform HAL & Hardware Target Drivers Layer
 - **Directory**: [`src/platforms/`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/platforms)
-  - `src/platforms/hal/`: Target-agnostic C++ pure abstract interfaces ([`hal_i2c.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/platforms/hal/hal_i2c.h), [`hal_i2c_async.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/platforms/hal/hal_i2c_async.h), [`hal_simd.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/platforms/hal/hal_simd.h)).
+  - `src/platforms/hal/`: Target-agnostic C++ pure abstract interfaces ([`hal_i2c.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/platforms/hal/hal_i2c.h), [`hal_i2c_idf.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/platforms/hal/hal_i2c_idf.h), [`hal_simd.h`](file:///d:/OneDrive_MSFT/Work/Drone_Research/firmware/FC_v01/src/platforms/hal/hal_simd.h)).
   - `src/platforms/targets/espressif/`: Physical ESP32-S3 implementations (I2C driver, RMT transmitter/receiver, ESP-DSP vector SIMD routines, OTA partition access). **This is the only maintained target** — the firmware is ESP32-S3-only by the 2026-11-21 development-strategy decision in `[0055]`; no STM32 port exists, is scaffolded, or is planned. Adding another target is a future project that starts by creating `src/platforms/targets/<target>/`, not by reserving a directory now.
 
 ---
@@ -312,6 +315,8 @@ To maintain high readability and clean git diffs across developers, all C++ code
 | `[0056]` | Logging Is Advisory — SD Storage Health Never Gates Flight | Section 4 (Pre-Flight Gating & Safety Domain), Section 2 (Blackbox) |
 | `[0057]` | SystemView JTAG Capture Is a Short-Snapshot Tool; Full-System Statistics Require PSRAM/SD | Section 3 (Timing Instrumentation & Trace Transport), Section 2 (Layer 4 Blackbox) — capture procedure historical |
 | `[0058]` | SystemView Deleted: PSRAM-SD Tracer Is the Sole Timing Transport | Section 3 (Timing Instrumentation & Trace Transport), Section 2 (Layer 3 Middleware; Layer 4 Blackbox) |
+| `[0059]` | Asynchronous I2C IMU Burst: ACCEL_GYRO_DAQ on the ESP-IDF Master Driver (MPU-only) | Section 2 (Layer 1 Target, Layer 3 Middleware, Layer 4 Sensor DAQ), Section 4 (ISR & Completion Callback Routing, I2C Bus Mutex) |
+| `[0060]` | Remote Build on the Lab Server (Windows, metrology-lab-hp400g9) | Not architectural — build tooling (`tools/remote_build.ps1`, `platformio.ini` platform pin `espressif32@8.0.0`) |
 
 
 
