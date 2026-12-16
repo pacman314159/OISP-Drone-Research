@@ -1,42 +1,42 @@
 [
   {
     "label": "PIO: Build",
-    "command": "pio run -e fc-v01 -j 4",
+    "command": "pio run -e fc-v01 -j 3",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always"
   },
   {
     "label": "PIO: Build OTA",
-    "command": "pio run -e fc-v01-ota -j 4",
+    "command": "pio run -e fc-v01-ota -j 3",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always"
   },
   {
     "label": "PIO: Build Full",
-    "command": "pio run -j 4",
+    "command": "pio run -j 3",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always"
   },
   {
     "label": "PIO: Upload",
-    "command": "pio run -t upload -e fc-v01 -j 4",
+    "command": "pio run -t upload -e fc-v01 -j 3",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always"
   },
   {
     "label": "PIO: Upload OTA",
-    "command": "pio run -e -t upload fc-v01-ota -j 4",
+    "command": "pio run -e -t upload fc-v01-ota -j 3",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always"
   },
   {
     "label": "PIO: Upload Monitor",
-    "command": "pio run -t upload -e fc-v01 -j 4; pio device monitor",
+    "command": "pio run -t upload -e fc-v01 -j 3; pio device monitor",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always"
@@ -49,8 +49,36 @@
   },
   {
     "label": "PIO: Generate compile_commands.json",
-    "command": "pio run -t compiledb -j 4",
+    "command": "pio run -t compiledb -j 3",
     "use_new_terminal": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Remote: Build",
+    "command": "pwsh -NoProfile -File tools/remote_build.ps1 -Env fc-v01",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Remote: Build OTA",
+    "command": "pwsh -NoProfile -File tools/remote_build.ps1 -Env fc-v01-ota",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Remote: Build (No Sync)",
+    "command": "pwsh -NoProfile -File tools/remote_build.ps1 -Env fc-v01 -NoSync",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Remote: Sync Only",
+    "command": "pwsh -NoProfile -File tools/remote_build.ps1 -SyncOnly",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
     "reveal": "always"
   },
 ]
